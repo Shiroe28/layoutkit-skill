@@ -4,7 +4,7 @@
 
 ## Format
 
-```markdown
+~~~markdown
 ---
 layoutkit: 1
 name: Northwind Ledger
@@ -25,7 +25,7 @@ name: Northwind Ledger
 ## Sections
 ## Constraints
 ## 3D render
-```
+~~~
 
 The JSON block between the `layoutkit:tokens` markers is the **machine-readable source of truth**. The prose sections below it repeat the same values for people to read. If the two disagree, the JSON wins.
 

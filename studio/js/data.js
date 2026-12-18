@@ -48,7 +48,58 @@
     pricing:  { label: "Pricing",      variants: ["columns"],                          heading: "Pricing" },
     faq:      { label: "FAQ",          variants: ["list"],                             heading: "Questions" },
     cta:      { label: "Closing CTA",  variants: ["left", "centered"],                 heading: "Close your books two days sooner" },
-    footer:   { label: "Footer",       variants: ["simple", "columns"],                heading: "Footer" }
+    footer:   { label: "Footer",       variants: ["simple", "columns"],                heading: "Footer" },
+    custom:   { label: "Custom section", variants: ["1", "1:1", "2:1", "1:2", "1:1:1", "1:1:1:1"], heading: "Custom section" }
+  };
+
+  /* Column layouts for custom sections. The variant string is the column ratio. */
+  LK.LAYOUTS = {
+    "1":       { label: "1 column" },
+    "1:1":     { label: "2 columns" },
+    "2:1":     { label: "2 columns, wide left" },
+    "1:2":     { label: "2 columns, wide right" },
+    "1:1:1":   { label: "3 columns" },
+    "1:1:1:1": { label: "4 columns" }
+  };
+  LK.layoutCols = function (layout) { return String(layout).split(":").length; };
+
+  /* Elements that can be placed in custom section columns. */
+  LK.BLOCKS = {
+    heading: { label: "Heading", make: function () { return { text: "A heading that makes a specific claim", level: 2 }; } },
+    text:    { label: "Text",    make: function () { return { text: "One or two sentences that explain the point in plain words. Replace with your own copy." }; } },
+    button:  { label: "Button",  make: function () { return { text: "Start free trial", style: "primary" }; } },
+    image:   { label: "Image",   make: function () { return { caption: "Product screenshot", ratio: "4:3" }; } },
+    list:    { label: "List",    make: function () { return { items: ["First point", "Second point", "Third point"] }; } },
+    divider: { label: "Divider", make: function () { return {}; } }
+  };
+  LK.RATIOS = ["16:9", "4:3", "1:1", "3:4"];
+
+  LK.makeBlock = function (kind) {
+    return Object.assign({ id: LK.uid(), kind: kind }, LK.BLOCKS[kind].make());
+  };
+
+  /* A custom section with starter content in every column, so it's visible as soon as it lands. */
+  LK.makeCustomSection = function (layout, blocks) {
+    var sec = LK.makeSection("custom");
+    sec.variant = LK.LAYOUTS[layout] ? layout : "1";
+    var n = LK.layoutCols(sec.variant);
+    sec.columns = [];
+    for (var i = 0; i < n; i++) {
+      if (blocks) { sec.columns.push(i === 0 ? blocks : []); continue; }
+      var h = LK.makeBlock("heading");
+      if (n > 1) { h.level = 3; h.text = "Column heading"; }
+      sec.columns.push([h, LK.makeBlock("text")]);
+    }
+    return sec;
+  };
+
+  /* Change a custom section's layout, keeping every block: extra columns fold into the last kept one. */
+  LK.setLayout = function (sec, layout) {
+    var n = LK.layoutCols(layout), cols = sec.columns || [[]];
+    while (cols.length > n) { var extra = cols.pop(); cols[cols.length - 1] = cols[cols.length - 1].concat(extra); }
+    while (cols.length < n) cols.push([]);
+    sec.columns = cols;
+    sec.variant = layout;
   };
 
   var seq = 0;
@@ -56,7 +107,9 @@
 
   LK.makeSection = function (type) {
     var def = LK.SECTIONS[type];
-    return { id: LK.uid(), type: type, variant: def.variants[0], heading: def.heading, notes: "" };
+    var sec = { id: LK.uid(), type: type, variant: def.variants[0], heading: def.heading, notes: "" };
+    if (type === "custom") sec.columns = [[]];
+    return sec;
   };
 
   LK.defaultState = function () {

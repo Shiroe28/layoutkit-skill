@@ -112,6 +112,43 @@
     return sec;
   };
 
+  /* Validate a block that came from storage or a file. Returns null if unusable. */
+  LK.sanitizeBlock = function (b) {
+    if (!b || !LK.BLOCKS[b.kind]) return null;
+    var out = LK.makeBlock(b.kind);
+    var str = function (v, max) { return typeof v === "string" ? v.slice(0, max) : null; };
+    if (str(b.text, 500) !== null) out.text = str(b.text, 500);
+    if (b.kind === "heading") out.level = b.level === 3 ? 3 : 2;
+    if (b.kind === "button") out.style = b.style === "secondary" ? "secondary" : "primary";
+    if (b.kind === "image") {
+      if (str(b.caption, 200) !== null) out.caption = str(b.caption, 200);
+      if (LK.RATIOS.indexOf(b.ratio) >= 0) out.ratio = b.ratio;
+    }
+    if (b.kind === "list" && Array.isArray(b.items)) {
+      out.items = b.items.filter(function (x) { return typeof x === "string"; }).slice(0, 30).map(function (x) { return x.slice(0, 300); });
+      if (!out.items.length) out.items = [""];
+    }
+    return out;
+  };
+
+  /* Columns for a custom section, padded or folded to match the layout. */
+  LK.sanitizeColumns = function (columns, layout) {
+    var sec = { columns: (Array.isArray(columns) ? columns : [[]]).map(function (col) {
+      return (Array.isArray(col) ? col : []).map(LK.sanitizeBlock).filter(Boolean);
+    }) };
+    if (!sec.columns.length) sec.columns = [[]];
+    LK.setLayout(sec, layout);
+    return sec.columns;
+  };
+
+  /* Deep copy of a section with fresh ids (for duplicating). */
+  LK.cloneSection = function (sec) {
+    var copy = JSON.parse(JSON.stringify(sec));
+    copy.id = LK.uid();
+    (copy.columns || []).forEach(function (col) { col.forEach(function (b) { b.id = LK.uid(); }); });
+    return copy;
+  };
+
   LK.defaultState = function () {
     return {
       version: 1,

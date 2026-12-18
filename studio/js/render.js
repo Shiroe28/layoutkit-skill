@@ -16,6 +16,8 @@
       : "'" + name + "', " + fallback;
   }
 
+  function px(scale, step) { return Math.round(16 * Math.pow(scale, step)) + "px"; }
+
   /* CSS custom properties for the preview root. */
   LK.cssVars = function (st) {
     var p = LK.PAIRINGS[st.pairing], d = LK.DENSITIES[st.density], c = st.colors;
@@ -32,7 +34,10 @@
       "--lk-scale": String(p.scale),
       "--lk-font-display": fontStack(p.display, serif ? "Georgia, serif" : "system-ui, sans-serif"),
       "--lk-font-body": fontStack(p.body, "system-ui, sans-serif"),
-      "--lk-display-weight": String(p.displayWeight)
+      "--lk-display-weight": String(p.displayWeight),
+      "--lk-fs-h1": px(p.scale, 5), "--lk-fs-h1-min": px(p.scale, 3),
+      "--lk-fs-h2": px(p.scale, 3), "--lk-fs-h2-min": px(p.scale, 2),
+      "--lk-fs-h3": px(p.scale, 1), "--lk-fs-lead": px(p.scale, 0.5)
     };
   };
 

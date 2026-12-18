@@ -41,11 +41,32 @@
     };
   };
 
-  function media(caption, ratio) {
-    return '<div class="lk-media" style="aspect-ratio:' + (ratio || "16 / 10") + '"><span>' + esc(caption) + "</span></div>";
+  function media(caption, ratio, editable) {
+    return '<div class="lk-media" style="aspect-ratio:' + (ratio || "16 / 10") + '"><span' + (editable ? ' data-edit="caption"' : "") + ">" + esc(caption) + "</span></div>";
+  }
+
+  /* Custom-section elements. Each is wrapped so it can be selected and dragged. */
+  function block(b, selectedBlockId) {
+    var inner;
+    switch (b.kind) {
+      case "heading":
+        inner = b.level === 3 ? '<h3 class="lk-h3" data-edit="block">' + esc(b.text) + "</h3>" : '<h2 class="lk-h2" data-edit="block">' + esc(b.text) + "</h2>";
+        break;
+      case "text": inner = '<p class="lk-body" data-edit="block">' + esc(b.text) + "</p>"; break;
+      case "button":
+        inner = '<a class="lk-btn ' + (b.style === "secondary" ? "lk-btn-secondary" : "lk-btn-primary") + '" href="#" data-edit="block">' + esc(b.text) + "</a>";
+        break;
+      case "image": inner = media(b.caption, String(b.ratio || "4:3").replace(":", " / "), true); break;
+      case "list":
+        inner = '<ul class="lk-ul">' + (b.items || []).map(function (it, i) { return '<li data-edit="item" data-i="' + i + '">' + esc(it) + "</li>"; }).join("") + "</ul>";
+        break;
+      case "divider": inner = '<hr class="lk-hr">'; break;
+      default: inner = "";
+    }
+    return '<div class="lk-blk lk-blk-' + esc(b.kind) + (b.id === selectedBlockId ? " is-selected" : "") + '" data-bid="' + esc(b.id) + '" data-kind="' + esc(LK.BLOCKS[b.kind] ? LK.BLOCKS[b.kind].label : b.kind) + '">' + inner + "</div>";
   }
   function head(s, tag, cls) {
-    return "<" + (tag || "h2") + ' class="' + (cls || "lk-h2") + '">' + esc(s.heading) + "</" + (tag || "h2") + ">";
+    return "<" + (tag || "h2") + ' class="' + (cls || "lk-h2") + '" data-edit="heading">' + esc(s.heading) + "</" + (tag || "h2") + ">";
   }
   function n(st, max) { return Math.max(1, Math.min(st.columns, max || 4)); }
 
@@ -57,9 +78,17 @@
   ];
 
   var R = {
+    custom: function (s, st, sel) {
+      var tpl = String(s.variant).split(":").map(function (x) { return x + "fr"; }).join(" ");
+      var cols = (s.columns || [[]]).map(function (col, i) {
+        var body = col.length ? col.map(function (b) { return block(b, sel.blockId); }).join("") : '<div class="lk-col-empty">Drop elements here</div>';
+        return '<div class="lk-col" data-col="' + i + '">' + body + "</div>";
+      }).join("");
+      return '<section class="lk-sec lk-custom"><div class="lk-wrap"><div class="lk-cols" style="--tpl:' + tpl + ";--ncols:" + (s.columns || [[]]).length + '">' + cols + "</div></div></section>";
+    },
     nav: function (s, st) {
       return '<header class="lk-nav"><div class="lk-wrap lk-nav-in">' +
-        '<a class="lk-wordmark" href="#">' + esc(s.heading) + "</a>" +
+        '<a class="lk-wordmark" href="#" data-edit="heading">' + esc(s.heading) + "</a>" +
         '<nav class="lk-nav-links"><a href="#">Product</a><a href="#">Pricing</a><a href="#">Docs</a><a href="#">Customers</a></nav>' +
         '<a class="lk-btn lk-btn-primary lk-btn-sm" href="#">Start free trial</a>' +
         '<button class="lk-menu" aria-label="Open menu">Menu</button></div></header>';
@@ -147,13 +176,25 @@
     }
   };
 
-  LK.renderPreview = function (st, root, selectedId) {
+  function tools(s, i, count) {
+    var label = esc(LK.SECTIONS[s.type].label);
+    return '<div class="lk-tools" contenteditable="false">' +
+      '<button type="button" class="lk-grab" data-tool="drag" aria-label="Drag ' + label + ' to move" title="Drag to move"><span aria-hidden="true">⠿</span> ' + label + "</button>" +
+      '<button type="button" data-tool="up" aria-label="Move ' + label + ' up"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
+      '<button type="button" data-tool="down" aria-label="Move ' + label + ' down"' + (i === count - 1 ? " disabled" : "") + ">↓</button>" +
+      '<button type="button" data-tool="dup" aria-label="Duplicate ' + label + '" title="Duplicate">Copy</button>' +
+      '<button type="button" data-tool="del" aria-label="Delete ' + label + '" title="Delete">×</button></div>';
+  }
+
+  /* sel: { sectionId, blockId } */
+  LK.renderPreview = function (st, root, sel) {
+    sel = sel || {};
     var vars = LK.cssVars(st);
     Object.keys(vars).forEach(function (k) { root.style.setProperty(k, vars[k]); });
-    root.innerHTML = st.sections.map(function (s) {
-      var html = (R[s.type] || function () { return ""; })(s, st);
+    root.innerHTML = st.sections.map(function (s, i) {
+      var html = (R[s.type] || function () { return ""; })(s, st, sel);
       var note = s.notes ? '<p class="lk-preview-note">Note: ' + esc(s.notes) + "</p>" : "";
-      return '<div class="lk-block' + (s.id === selectedId ? " is-selected" : "") + '" data-id="' + esc(s.id) + '" data-label="' + esc(LK.SECTIONS[s.type].label) + '">' + html + note + "</div>";
-    }).join("");
+      return '<div class="lk-block' + (s.id === sel.sectionId ? " is-selected" : "") + '" data-id="' + esc(s.id) + '">' + tools(s, i, st.sections.length) + html + note + "</div>";
+    }).join("") || '<div class="lk-empty-page">Drag a layout here from “Add to page” to start.</div>';
   };
 })();

@@ -134,6 +134,7 @@
 /* Phone */
 @container (max-width: 640px) {
   .lk-wrap { padding-inline: calc(var(--lk-unit) * 2); }
+  .lk-h1, .lk-hero-split .lk-h1 { font-size: var(--lk-fs-h1-sm); }
   .lk-nav-links, .lk-nav .lk-btn { display: none; }
   .lk-menu { display: inline-block; }
   .lk-split, .lk-split-media-left, .lk-hero-split .lk-split, .lk-twocol { grid-template-columns: 1fr; gap: calc(var(--lk-unit) * 4); }

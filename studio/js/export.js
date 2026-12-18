@@ -3,6 +3,31 @@
   "use strict";
   var LK = (window.LK = window.LK || {});
 
+  /* Element as written to design.md: no studio ids, only the fields that kind uses. */
+  function blockToken(b) {
+    var o = { kind: b.kind };
+    if (b.kind === "heading") { o.level = b.level === 3 ? 3 : 2; o.text = b.text; }
+    else if (b.kind === "text") o.text = b.text;
+    else if (b.kind === "button") { o.style = b.style === "secondary" ? "secondary" : "primary"; o.text = b.text; }
+    else if (b.kind === "image") { o.ratio = b.ratio; o.caption = b.caption; }
+    else if (b.kind === "list") o.items = (b.items || []).filter(function (x) { return x.trim(); });
+    return o;
+  }
+
+  /* One-line, human-readable description of an element for the prose part of design.md. */
+  function describeBlock(b) {
+    var q = function (t) { return "“" + t + "”"; };
+    switch (b.kind) {
+      case "heading": return "H" + (b.level === 3 ? 3 : 2) + " " + q(b.text);
+      case "text": return "Text " + q(b.text);
+      case "button": return (b.style === "secondary" ? "Secondary" : "Primary") + " button " + q(b.text);
+      case "image": return "Image " + b.ratio + " (" + b.caption + ")";
+      case "list": return "List: " + (b.items || []).filter(function (x) { return x.trim(); }).map(q).join(", ");
+      case "divider": return "Divider";
+      default: return b.kind;
+    }
+  }
+
   LK.toTokens = function (st) {
     var p = LK.PAIRINGS[st.pairing], d = LK.DENSITIES[st.density];
     return {
@@ -17,6 +42,7 @@
       grid: { columns: st.columns, maxWidth: st.maxWidth, gutter: d.unit * 3 },
       sections: st.sections.map(function (s) {
         var o = { type: s.type, variant: s.variant, heading: s.heading };
+        if (s.type === "custom") o.columns = (s.columns || [[]]).map(function (col) { return col.map(blockToken); });
         if (s.notes) o.notes = s.notes;
         return o;
       }),
@@ -26,6 +52,7 @@
 
   function constraints(st) {
     var t = LK.toTokens(st);
+    var hasCustom = t.sections.some(function (s) { return s.type === "custom"; });
     return [
       "Use only the seven palette tokens above. No other colors, and no gradients of any kind.",
       "The accent (`" + t.color.accent + "`) is for the primary action and at most one or two highlights per screen.",
@@ -38,7 +65,7 @@
       "Left-align headings and body text. Center only the sections whose variant says `centered`.",
       "Build the sections in exactly the order listed, with no additions. Use marked placeholders for content you don't have.",
       "Body text contrast is at least 4.5:1, and every interactive element has a visible focus style."
-    ];
+    ].concat(hasCustom ? ["Custom sections: build the columns at the listed ratio, with exactly the listed elements in that order. Columns stack on phones, and four-column layouts drop to two on tablets."] : []);
   }
 
   function directionText(st) {
@@ -66,7 +93,14 @@
       "- Max width: " + t.grid.maxWidth + "px, gutter " + t.grid.gutter + "px", "- Columns for multi-item sections: " + t.grid.columns, "- Radius: " + t.radius + "px", "");
     L.push("## Sections", "");
     t.sections.forEach(function (s, i) {
-      L.push((i + 1) + ". **" + LK.SECTIONS[s.type].label + "** (`" + s.type + "`, variant `" + s.variant + "`): " + s.heading);
+      if (s.type === "custom") {
+        L.push((i + 1) + ". **" + s.heading + "** (`custom`, layout `" + s.variant + "`, " + LK.LAYOUTS[s.variant].label + ")");
+        s.columns.forEach(function (col, c) {
+          L.push("   - Column " + (c + 1) + ": " + (col.length ? col.map(describeBlock).join(" · ") : "empty"));
+        });
+      } else {
+        L.push((i + 1) + ". **" + LK.SECTIONS[s.type].label + "** (`" + s.type + "`, variant `" + s.variant + "`): " + s.heading);
+      }
       if (s.notes) L.push("   - Notes: " + s.notes);
     });
     L.push("");
@@ -87,7 +121,7 @@
       "1. If the layoutkit skill is available (SKILL.md and rules/), follow it. If it isn't, the Constraints section of design.md carries the essential rules.",
       "2. Save the design.md below at the project root if it isn't there already. It is the source of truth: the JSON block between the layoutkit:tokens markers wins over everything else.",
       "3. Use the project's existing stack. If there is none, use semantic HTML and one CSS file. Map the tokens to CSS custom properties (--lk-bg, --lk-surface, --lk-text, --lk-muted, --lk-border, --lk-accent, --lk-accent-text, --lk-radius, --lk-unit, --lk-section, --lk-max, --lk-gutter, --lk-cols) or to the Tailwind theme.",
-      "4. Build the sections in the listed order, using each heading as written and following each section's notes. Don't add sections.",
+      "4. Build the sections in the listed order, using each heading as written and following each section's notes. Don't add sections. For `custom` sections, build the listed columns and elements exactly, in order.",
       "5. Make it responsive (375px, 768px, 1280px) and accessible: visible focus styles, 44px tap targets, real labels.",
       "6. Before you finish, check the result against every Constraint, and run `node scripts/slop-check.mjs <changed files>` if the skill is installed. Report anything you couldn't follow.",
       "",
@@ -122,6 +156,7 @@
       if (LK.SECTIONS[s.type].variants.indexOf(s.variant) >= 0) sec.variant = s.variant;
       if (typeof s.heading === "string") sec.heading = s.heading;
       if (typeof s.notes === "string") sec.notes = s.notes;
+      if (s.type === "custom") sec.columns = LK.sanitizeColumns(s.columns, sec.variant);
       return sec;
     });
     return st;

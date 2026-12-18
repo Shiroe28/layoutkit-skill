@@ -53,7 +53,14 @@ JSON was chosen over YAML front matter on purpose: every runtime parses it, incl
   "radius": 4,
   "grid": { "columns": 3, "maxWidth": 1120, "gutter": 24 },
   "sections": [
-    { "type": "hero", "variant": "left", "heading": "string", "notes": "string" }
+    { "type": "hero", "variant": "left", "heading": "string", "notes": "string" },
+    {
+      "type": "custom", "variant": "2:1", "heading": "string", "notes": "string",
+      "columns": [
+        [{ "kind": "text", "text": "string" }],
+        [{ "kind": "image", "ratio": "4:3", "caption": "string" }]
+      ]
+    }
   ],
   "render": {
     "lighting": "soft-studio | high-key | low-key",
@@ -81,12 +88,42 @@ JSON was chosen over YAML front matter on purpose: every runtime parses it, incl
 | `faq` | `list` | `<details>` list. |
 | `cta` | `left`, `centered` | Closing call to action. |
 | `footer` | `simple`, `columns` | |
+| `custom` | `1`, `1:1`, `2:1`, `1:2`, `1:1:1`, `1:1:1:1` | Built by hand in the studio. The variant is the column ratio; `columns` holds the elements. See below. |
+
+### Custom sections
+
+A `custom` section is a row of columns that the person arranged by hand. Its `variant` is the column ratio (`2:1` means the first column is twice as wide as the second). Its `heading` is only a label for the section list, not copy for the page. `columns` is an array with one entry per column, and each entry is an ordered list of elements:
+
+| `kind` | Fields | Build as |
+| --- | --- | --- |
+| `heading` | `level` (2 or 3), `text` | `<h2>` or `<h3>` in the type scale |
+| `text` | `text` | A paragraph in `muted`, max ~65ch |
+| `button` | `style` (`primary` or `secondary`), `text` | The primary or secondary button from `components.md` |
+| `image` | `ratio` (`16:9`, `4:3`, `1:1`, `3:4`), `caption` | Real media at that aspect ratio. The caption says what belongs there; use a marked placeholder if you don't have it. |
+| `list` | `items` (strings) | A `<ul>` with accent-colored markers |
+| `divider` | none | A 1px rule in `border` |
+
+```json
+{
+  "type": "custom", "variant": "1:2", "heading": "Audit trail",
+  "columns": [
+    [
+      { "kind": "heading", "level": 2, "text": "Matching you can audit" },
+      { "kind": "text", "text": "Every match records the rule that made it." },
+      { "kind": "button", "style": "primary", "text": "Read the guide" }
+    ],
+    [ { "kind": "image", "ratio": "4:3", "caption": "Audit log screenshot" } ]
+  ]
+}
+```
+
+Build custom sections exactly as listed: same ratio, same elements, same order. Columns share the page grid and gutter, stack into one column on phones, and four-column rows drop to two on tablets. The other rules still apply. A column of elements is not an excuse for card styling, icons or extra decoration.
 
 ## How to build from it
 
 1. Parse the JSON block. Map tokens to CSS custom properties (`--lk-bg`, `--lk-surface`, `--lk-text`, `--lk-muted`, `--lk-border`, `--lk-accent`, `--lk-accent-text`, `--lk-radius`, `--lk-unit`, `--lk-section`, `--lk-max`, `--lk-gutter`, `--lk-cols`) or into the Tailwind theme.
 2. Load the two font families listed in `font`.
-3. Build `sections` **in order**. Use the `heading` as the section's heading copy and treat `notes` as instructions from the person. Don't add sections that aren't listed. If a section needs content you don't have, use a marked placeholder.
+3. Build `sections` **in order**. Use the `heading` as the section's heading copy and treat `notes` as instructions from the person. For `custom` sections, build the `columns` and their elements exactly as listed instead. Don't add sections that aren't listed. If a section needs content you don't have, use a marked placeholder.
 4. Follow every bullet under `## Constraints`.
 5. Don't touch `render` unless you're asked for 3D assets (see `blender-lane.md`).
 

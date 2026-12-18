@@ -29,6 +29,7 @@ Run through this before you call UI work finished. Fix anything that fails, or t
 ## Matches design.md (if present)
 
 - [ ] Sections appear in exactly the listed order, with no extras.
+- [ ] Custom sections match their column ratio and list exactly the listed elements, in order.
 - [ ] Token values match the JSON block.
 - [ ] Every `notes` field and every Constraint bullet is honored.
 

@@ -54,7 +54,13 @@ JSON was chosen over YAML front matter on purpose: every runtime parses it, incl
   "grid": { "columns": 3, "maxWidth": 1120, "gutter": 24 },
   "sections": [
     { "type": "hero", "variant": "left", "heading": "string", "notes": "string" },
-    { "type": "custom", "variant": "2:1", "heading": "string", "columns": [[ ...elements ]], "notes": "string" }
+    {
+      "type": "custom", "variant": "2:1", "heading": "string", "notes": "string",
+      "columns": [
+        [{ "kind": "text", "text": "string" }],
+        [{ "kind": "image", "ratio": "4:3", "caption": "string" }]
+      ]
+    }
   ],
   "render": {
     "lighting": "soft-studio | high-key | low-key",

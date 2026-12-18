@@ -35,7 +35,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Layout */
 .shell { flex: 1; min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 1fr) 300px; }
-.panel { background: var(--panel); overflow-y: auto; min-height: 0; }
+.panel { background: var(--panel); overflow-y: auto; overflow-x: hidden; min-height: 0; }
 .panel-left { border-right: 1px solid var(--line); }
 .panel-right { border-left: 1px solid var(--line); }
 .group { padding: 16px; border-bottom: 1px solid var(--line); }
@@ -62,7 +62,7 @@ input[type="range"] { width: 100%; accent-color: var(--text); }
 .seg > button[aria-checked="true"], .seg > button[aria-selected="true"] { background: var(--panel); color: var(--text); box-shadow: 0 0 0 1px var(--line); }
 
 /* Section list */
-.section-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.section-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .section-item { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 6px; border: 1px solid transparent; border-radius: var(--r); background: var(--panel); cursor: grab; position: relative; }
 .section-item:hover { border-color: var(--line); }
 .section-item.is-selected { border-color: var(--text); }
@@ -71,7 +71,7 @@ input[type="range"] { width: 100%; accent-color: var(--text); }
 .section-item.drop-before::before { top: -2px; }
 .section-item.drop-after::after { bottom: -2px; }
 .grip { color: #B0B0AA; font-size: 12px; letter-spacing: -2px; user-select: none; width: 12px; }
-.section-select { flex: 1; min-width: 0; text-align: left; border: 0; background: transparent; padding: 4px 2px; cursor: pointer; }
+.section-select { flex: 1; min-width: 0; overflow: hidden; text-align: left; border: 0; background: transparent; padding: 4px 2px; cursor: pointer; }
 .section-select strong { display: block; font-weight: 500; }
 .section-select small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

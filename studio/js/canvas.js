@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var LK = (window.LK = window.LK || {});
-  var MIN = 0.25, MAX = 2, STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.25, 1.5, 2], PAD = 48;
+  var MIN = 0.25, MAX = 2, STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.25, 1.5, 2], PAD = 50;
 
   LK.createCanvas = function (opts) {
     var wrap = opts.wrap, sizer = opts.sizer, frame = opts.frame;

@@ -19,6 +19,9 @@
       <input id="project-name" class="name-input" type="text" autocomplete="off" spellcheck="false">
     </div>
     <div class="bar-right">
+      <button class="btn btn-ghost" id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
+      <button class="btn btn-ghost" id="redo" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
+      <span class="bar-sep" aria-hidden="true"></span>
       <button class="btn btn-ghost" id="reset">Reset</button>
       <button class="btn" id="open-design">Export design.md</button>
       <button class="btn btn-primary" id="copy-prompt">Copy Master Prompt</button>
@@ -29,12 +32,23 @@
     <aside class="panel panel-left" aria-label="Sections">
       <section class="group">
         <div class="group-head">
+          <h2>Add to page</h2>
+          <span class="hint">Drag or click</span>
+        </div>
+        <p class="palette-label">Layouts</p>
+        <div class="chips" id="layout-chips"></div>
+        <p class="palette-label">Elements</p>
+        <div class="chips" id="element-chips"></div>
+      </section>
+
+      <section class="group">
+        <div class="group-head">
           <h2>Sections</h2>
           <span class="hint">Drag to reorder</span>
         </div>
         <ol id="section-list" class="section-list"></ol>
         <div class="add-row">
-          <label class="sr-only" for="add-type">Section type</label>
+          <label class="sr-only" for="add-type">Template section</label>
           <select id="add-type"></select>
           <button class="btn" id="add-section">Add</button>
         </div>
@@ -42,9 +56,23 @@
 
       <section class="group" id="section-editor" hidden>
         <h2>Selected section</h2>
-        <label class="field"><span>Heading</span><input id="sec-heading" type="text"></label>
-        <label class="field"><span>Variant</span><select id="sec-variant"></select></label>
+        <label class="field"><span id="sec-heading-label">Heading</span><input id="sec-heading" type="text"></label>
+        <label class="field"><span id="sec-variant-label">Variant</span><select id="sec-variant"></select></label>
         <label class="field"><span>Notes for the agent</span><textarea id="sec-notes" rows="3" placeholder="e.g. Use the real screenshot from /assets/app.png"></textarea></label>
+        <p class="hint">Double-click text on the page to edit it in place.</p>
+      </section>
+
+      <section class="group" id="block-editor" hidden>
+        <h2><span>Selected element · <span id="block-title"></span></span></h2>
+        <div id="block-fields"></div>
+        <div class="row">
+          <button class="btn" id="blk-up" aria-label="Move element up">↑</button>
+          <button class="btn" id="blk-down" aria-label="Move element down">↓</button>
+          <button class="btn" id="blk-dup">Duplicate</button>
+          <button class="btn" id="blk-del">Delete</button>
+        </div>
+        <button class="btn btn-ghost btn-block" id="blk-parent">Select the whole section</button>
+        <p class="hint">Double-click to edit text in place. Delete removes, Alt+↑/↓ moves, Ctrl+D duplicates.</p>
       </section>
     </aside>
 
@@ -55,13 +83,23 @@
           <button role="radio" data-w="tablet" aria-checked="false">Tablet</button>
           <button role="radio" data-w="mobile" aria-checked="false">Mobile</button>
         </div>
-        <span class="hint" id="stage-meta"></span>
+        <div class="zoom" role="group" aria-label="Zoom">
+          <button class="icon-btn" id="zoom-out" aria-label="Zoom out" title="Zoom out (Ctrl −)">−</button>
+          <button class="zoom-level" id="zoom-level" title="Reset to 100% (Ctrl 0)">100%</button>
+          <button class="icon-btn" id="zoom-in" aria-label="Zoom in" title="Zoom in (Ctrl +)">+</button>
+          <button class="btn btn-ghost btn-sm" id="zoom-fit-width" aria-pressed="true" title="Fit width (Shift 2)">Fit width</button>
+          <button class="btn btn-ghost btn-sm" id="zoom-fit-page" aria-pressed="false" title="Fit whole page (Shift 1)">Fit page</button>
+        </div>
+        <span class="hint stage-meta" id="stage-meta"></span>
       </div>
-      <div class="frame-wrap">
-        <div class="frame" id="frame" data-w="desktop">
-          <div id="preview" class="lk"></div>
+      <div class="frame-wrap" id="frame-wrap">
+        <div class="canvas-sizer" id="sizer">
+          <div class="frame" id="frame">
+            <div id="preview" class="lk"></div>
+          </div>
         </div>
       </div>
+      <p class="stage-help">Ctrl + scroll to zoom · Space + drag to pan · Double-click text to edit</p>
     </div>
 
     <aside class="panel panel-right" aria-label="Style and export">
@@ -128,8 +166,11 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="js/data.js"></script>
+  <script src="js/history.js"></script>
   <script src="js/render.js"></script>
   <script src="js/export.js"></script>
+  <script src="js/canvas.js"></script>
+  <script src="js/dnd.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

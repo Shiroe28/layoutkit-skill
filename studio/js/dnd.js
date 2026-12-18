@@ -109,9 +109,11 @@
       document.body.classList.remove("is-dragging");
       if (d.source) d.source.classList.remove("lk-is-dragging");
       if (d.active) {
-        // Swallow the click that follows a real drag.
-        window.addEventListener("click", function swallow(ev) { ev.stopPropagation(); ev.preventDefault(); window.removeEventListener("click", swallow, true); }, true);
-        setTimeout(function () { window.dispatchEvent(new Event("lk-drag-end")); }, 0);
+        // Swallow the click that follows a real drag. The browser dispatches it right after
+        // pointerup, before any timer runs, so drop the listener on the next tick either way.
+        var swallow = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+        window.addEventListener("click", swallow, true);
+        setTimeout(function () { window.removeEventListener("click", swallow, true); }, 0);
         if (commit && d.target) opts.onDrop(d.payload, d.target);
       }
     }

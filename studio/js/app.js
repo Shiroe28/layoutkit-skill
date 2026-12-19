@@ -739,7 +739,8 @@
     $("output-tabs").querySelectorAll("[data-kind]").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.kind === kind)); });
     var text = outputText();
     $("output-text").value = text;
-    $("output-meta").textContent = text.split("\n").length + " lines · " + text.length.toLocaleString() + " characters";
+    // Same estimate as scripts/token-budget.mjs: about 4 characters per token for English markdown.
+    $("output-meta").textContent = text.split("\n").length + " lines · " + text.length.toLocaleString() + " characters · about " + Math.round(text.length / 4).toLocaleString() + " tokens";
     if (!$("output").open) $("output").showModal();
   }
   $("open-design").addEventListener("click", function () { openOutput("design"); });

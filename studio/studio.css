@@ -144,6 +144,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.4); }
 .tpl-opt:hover { border-color: var(--text); }
 .tpl-opt strong { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .tpl-opt small { color: var(--muted); font-size: 12px; }
+.tpl-group { grid-column: 1 / -1; margin: 8px 0 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.tpl-group:first-child { margin-top: 0; }
 
 /* Focus: canvas only */
 .shell.is-focus { grid-template-columns: minmax(0, 1fr); }

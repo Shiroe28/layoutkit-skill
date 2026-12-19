@@ -21,13 +21,18 @@
       var blocks = preview.querySelectorAll(".lk-block");
       var pr = preview.getBoundingClientRect();
       if (!blocks.length) return { target: { kind: "gap", index: 0 }, rect: { left: pr.left, width: pr.width, top: pr.top + 12 } };
-      var idx = blocks.length;
-      for (var i = 0; i < blocks.length; i++) {
-        var r = blocks[i].getBoundingClientRect();
-        if (y < r.top + r.height / 2) { idx = i; break; }
+      // An app sidebar sits beside the other sections, not between them, so it's never a drop gap.
+      var stacked = [].filter.call(blocks, function (b) { return !b.classList.contains("lk-block-aside"); });
+      if (!stacked.length) return { target: { kind: "gap", index: blocks.length }, rect: { left: pr.left, width: pr.width, top: pr.top + 12 } };
+      var hit = null;
+      for (var i = 0; i < stacked.length; i++) {
+        var r = stacked[i].getBoundingClientRect();
+        if (y < r.top + r.height / 2) { hit = stacked[i]; break; }
       }
-      var edge = idx < blocks.length ? blocks[idx].getBoundingClientRect().top : blocks[blocks.length - 1].getBoundingClientRect().bottom;
-      return { target: { kind: "gap", index: idx }, rect: { left: pr.left, width: pr.width, top: edge } };
+      var idx = hit ? [].indexOf.call(blocks, hit) : blocks.length;
+      var lane = (hit || stacked[stacked.length - 1]).getBoundingClientRect();
+      var edge = hit ? lane.top : lane.bottom;
+      return { target: { kind: "gap", index: idx }, rect: { left: lane.left, width: lane.width, top: edge } };
     }
 
     function columnSlot(col, y, excludeId) {

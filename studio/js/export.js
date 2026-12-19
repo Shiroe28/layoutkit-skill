@@ -33,6 +33,7 @@
     return {
       layoutkit: 1,
       name: st.name,
+      shell: st.shell || "site",
       preset: st.preset,
       color: Object.assign({}, st.colors),
       font: { pairing: st.pairing, display: p.display, body: p.body, scale: p.scale },
@@ -51,9 +52,38 @@
     };
   };
 
+  /* Screen structure for app and mobile designs (rules/app-screens.md). */
+  function shellConstraints(t) {
+    var gap = t.space.unit * 5;
+    if (t.shell === "app") return [
+      "This is a signed-in web app screen, not a marketing page. Follow `rules/app-screens.md` if the skill is installed.",
+      "The `sidebar` section is a fixed 240px left column with a 1px right border; the other sections stack in order in the main area to its right. Below 768px the sidebar becomes a top bar with a menu button.",
+      "Sections inside the screen are " + gap + "px apart, not the landing-page section gap. One primary button per screen, in the page header.",
+      "Tables and lists need loading, empty and error states. Status is a word, never color alone."
+    ];
+    if (t.shell === "mobile") return [
+      "This is a phone app screen designed at 375px wide, not a website. Follow `rules/app-screens.md` if the skill is installed.",
+      "The page header is a top bar: the screen title on the left and at most one text action on the right. The `tabbar` is fixed to the bottom with always-visible text labels; mark the current tab with weight and a 2px accent rule.",
+      "Content scrolls between the top bar and the tab bar in one column. Sections are " + gap + "px apart. List rows are at least 56px tall with 1px dividers, not cards.",
+      "Every tap target is at least 44×44px. Lists need loading, empty and error states."
+    ];
+    return [];
+  }
+
   function constraints(st) {
     var t = LK.toTokens(st);
     var hasCustom = t.sections.some(function (s) { return s.type === "custom"; });
+    if (t.shell === "app" || t.shell === "mobile") {
+      return shellConstraints(t).concat([
+        "Use only the seven palette tokens above. No other colors, and no gradients of any kind.",
+        "The accent (`" + t.color.accent + "`) is for the primary action, the current navigation item and at most one highlight per screen.",
+        "No glassmorphism or backdrop blur, glows, blobs, grain or decorative background shapes. No emoji in UI copy.",
+        "Use one radius everywhere: " + t.radius + "px" + (t.radius === 0 ? " (square corners)" : "") + ". Every spacing value is a multiple of " + t.space.unit + "px.",
+        "Build the sections in exactly the order listed, with no additions. Use marked placeholders for content you don't have.",
+        "Body text contrast is at least 4.5:1, and every interactive element has a visible focus style.",
+        "If you build more screens for this product, reuse this shell, page header and these tokens on every one."
+      ]).concat(hasCustom ? ["Custom sections: build the columns at the listed ratio, with exactly the listed elements in that order. Columns stack on phones."] : []);
+    }
     return [
       "Use only the seven palette tokens above. No other colors, and no gradients of any kind.",
       "The accent (`" + t.color.accent + "`) is for the primary action and at most one or two highlights per screen.",
@@ -72,7 +102,8 @@
   function directionText(st) {
     var preset = st.preset === "custom" ? "a custom palette" : "the " + LK.PRESETS[st.preset].label + " preset";
     var p = LK.PAIRINGS[st.pairing];
-    return "A calm, " + st.density + " layout built on " + preset + ", set in " + p.display +
+    var kind = st.shell === "app" ? "web app screen" : st.shell === "mobile" ? "phone app screen" : "layout";
+    return "A calm, " + st.density + " " + kind + " built on " + preset + ", set in " + p.display +
       (p.display !== p.body ? " for headings and " + p.body + " for body text" : "") +
       ". Hierarchy comes from type size, whitespace and 1px rules, not from color, cards or decoration.";
   }
@@ -90,7 +121,7 @@
     L.push("");
     L.push("## Typography", "", "- Display: **" + t.font.display + "**", "- Body: **" + t.font.body + "**",
       "- Modular scale: " + t.font.scale + " from a 16px base", "- Headings: line-height 1.1, letter-spacing -0.01em; body: line-height 1.6, max 65ch", "");
-    L.push("## Spacing and grid", "", "- Density: " + t.density + " (unit " + t.space.unit + "px, section gap " + t.space.section + "px)",
+    L.push("## Spacing and grid", "", "- Page type: " + LK.SHELLS[t.shell].label + (t.shell === "app" ? " (sidebar shell)" : t.shell === "mobile" ? " (phone screen with top bar and bottom tabs)" : ""), "- Density: " + t.density + " (unit " + t.space.unit + "px, section gap " + t.space.section + "px)",
       "- Max width: " + t.grid.maxWidth + "px, gutter " + t.grid.gutter + "px", "- Columns for multi-item sections: " + t.grid.columns, "- Radius: " + t.radius + "px", "");
     L.push("## Sections", "");
     t.sections.forEach(function (s, i) {
@@ -142,6 +173,7 @@
     var st = LK.defaultState();
     st.name = t.name || st.name;
     st.preset = LK.PRESETS[t.preset] ? t.preset : "custom";
+    st.shell = LK.SHELLS[t.shell] ? t.shell : "site";
     LK.COLOR_ROLES.forEach(function (r) { if (/^#[0-9a-f]{6}$/i.test(t.color[r[0]] || "")) st.colors[r[0]] = t.color[r[0]].toUpperCase(); });
     if (t.font && LK.PAIRINGS[t.font.pairing]) st.pairing = t.font.pairing;
     if (LK.DENSITIES[t.density]) st.density = t.density;

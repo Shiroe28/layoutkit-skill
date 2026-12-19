@@ -35,6 +35,7 @@ The JSON block between the `layoutkit:tokens` markers is the **machine-readable 
 {
   "layoutkit": 1,
   "name": "string",
+  "shell": "site | app | mobile",
   "preset": "editorial | swiss | product | earth | charcoal | custom",
   "color": {
     "bg": "#hex", "surface": "#hex", "text": "#hex", "muted": "#hex",
@@ -87,6 +88,18 @@ The JSON block between the `layoutkit:tokens` markers is the **machine-readable 
 | `cta` | `left`, `centered` | Closing call to action. |
 | `footer` | `simple`, `columns` | |
 | `custom` | `1`, `1:1`, `2:1`, `1:2`, `1:1:1`, `1:1:1:1` | Built by hand in the studio. The variant is the column ratio; `columns` holds the elements. See below. |
+| `sidebar` | `left` | App shell navigation: wordmark, links (first is current), account at the bottom. |
+| `appbar` | `title`, `compact` | Page header. `title`: H1, context line, actions. `compact`: mobile top bar with one text action. |
+| `chart` | `bars` | One chart at full width; the current period in `accent`. |
+| `table` | `rows` | Data table with a header link; numbers right-aligned, status as a word. |
+| `items` | `rows` | List rows: title, meta line, trailing value. `copy.rows` is how many rows to build. |
+| `form` | `two-column`, `stacked` | Settings group: title and explanation, labelled fields, Save and Cancel. |
+| `empty` | `left`, `centered` | Empty state: one sentence and one action. |
+| `tabbar` | `bottom` | Mobile bottom tabs with text labels; the first is current. |
+
+### Page type
+
+`shell` says what the design is. `site` (the default when it's missing) is a marketing page. `app` is a signed-in web app: the `sidebar` section is the left column and the other sections stack beside it. `mobile` is a phone screen built at 375px, with an `appbar` at the top and a `tabbar` at the bottom. For `app` and `mobile`, follow `app-screens.md` for structure.
 
 ### Custom sections
 

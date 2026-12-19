@@ -36,6 +36,7 @@
       maxWidth: LK.MAX_WIDTHS[s.maxWidth] ? Number(s.maxWidth) : d.maxWidth,
       lighting: LK.LIGHTING[s.lighting] ? s.lighting : d.lighting,
       material: LK.MATERIALS[s.material] ? s.material : d.material,
+      shell: LK.SHELLS[s.shell] ? s.shell : d.shell,
       sections: []
     };
     LK.COLOR_ROLES.forEach(function (r) {
@@ -202,7 +203,7 @@
     var link = $("preview-fonts");
     var href = p.google ? "https://fonts.googleapis.com/css2?" + p.google + "&display=swap" : "";
     if (link.getAttribute("href") !== href) link.setAttribute("href", href);
-    $("stage-meta").textContent = state.sections.length + " sections · " + (state.preset === "custom" ? "Custom" : LK.PRESETS[state.preset].label) + " · " + p.label;
+    $("stage-meta").textContent = LK.SHELLS[state.shell].label + " · " + state.sections.length + " sections · " + (state.preset === "custom" ? "Custom" : LK.PRESETS[state.preset].label) + " · " + p.label;
     if (canvas) canvas.refresh();
   }
 
@@ -281,6 +282,7 @@
 
   function renderControls() {
     if (document.activeElement !== $("project-name")) $("project-name").value = state.name;
+    segButtons($("shell"), Object.keys(LK.SHELLS).map(function (k) { return [k, LK.SHELLS[k].short]; }), state.shell);
     $("preset-grid").innerHTML = Object.keys(LK.PRESETS).map(function (k) {
       var c = LK.PRESETS[k].colors;
       return '<button type="button" class="preset-opt" role="radio" data-v="' + k + '" aria-checked="' + (state.preset === k) + '">' +
@@ -434,10 +436,12 @@
   $("zoom-level").addEventListener("click", function () { canvas.set(1); });
   $("zoom-fit-width").addEventListener("click", function () { canvas.fitWidth(); });
   $("zoom-fit-page").addEventListener("click", function () { canvas.fitPage(); });
+  function setViewport(w) {
+    $("viewport").querySelectorAll("[data-w]").forEach(function (x) { x.setAttribute("aria-checked", String(x.dataset.w === w)); });
+    canvas.setWidth(WIDTHS[w]);
+  }
   $("viewport").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-w]"); if (!b) return;
-    $("viewport").querySelectorAll("[data-w]").forEach(function (x) { x.setAttribute("aria-checked", String(x === b)); });
-    canvas.setWidth(WIDTHS[b.dataset.w]);
+    var b = e.target.closest("[data-w]"); if (b) setViewport(b.dataset.w);
   });
 
   /* Palette: drag onto the canvas, or click to add. */
@@ -557,8 +561,11 @@
     list.querySelectorAll(".is-dragging").forEach(function (el) { el.classList.remove("is-dragging"); });
   });
 
-  $("add-type").innerHTML = Object.keys(LK.SECTIONS).filter(function (k) { return k !== "custom"; })
-    .map(function (k) { return '<option value="' + k + '">' + LK.SECTIONS[k].label + "</option>"; }).join("");
+  function sectionOptions(app) {
+    return Object.keys(LK.SECTIONS).filter(function (k) { return k !== "custom" && !LK.SECTIONS[k].app === !app; })
+      .map(function (k) { return '<option value="' + k + '">' + LK.SECTIONS[k].label + "</option>"; }).join("");
+  }
+  $("add-type").innerHTML = '<optgroup label="Website sections">' + sectionOptions(false) + '</optgroup><optgroup label="App sections">' + sectionOptions(true) + "</optgroup>";
   $("add-section").addEventListener("click", function () {
     insertSection(LK.makeSection($("add-type").value), insertionIndex());
     commit();
@@ -605,6 +612,11 @@
   });
   $("swatches").addEventListener("change", function () { commit(); });
   $("pairing").addEventListener("change", function (e) { state.pairing = e.target.value; commit(); });
+  $("shell").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-v]"); if (!b || b.dataset.v === state.shell) return;
+    state.shell = b.dataset.v; commit();
+    setViewport(state.shell === "mobile" ? "mobile" : "desktop");
+  });
   $("density").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (b) { state.density = b.dataset.v; commit(); } });
   $("columns").addEventListener("click", function (e) { var b = e.target.closest("[data-v]"); if (b) { state.columns = Number(b.dataset.v); commit(); } });
   $("radius").addEventListener("input", function (e) {
@@ -621,8 +633,13 @@
   /* ================================================================ templates */
   var TEMPLATES_SEEN_KEY = "layoutkit:templates-seen";
   function renderTemplates() {
-    var keys = Object.keys(LK.TEMPLATES).concat("blank");
-    $("template-grid").innerHTML = keys.map(function (k) {
+    var all = Object.keys(LK.TEMPLATES);
+    var site = all.filter(function (k) { return !LK.TEMPLATES[k].shell; }).concat("blank");
+    var apps = all.filter(function (k) { return LK.TEMPLATES[k].shell; });
+    $("template-grid").innerHTML = '<p class="tpl-group">Websites</p>' + cards(site) + '<p class="tpl-group">Apps</p>' + cards(apps);
+  }
+  function cards(keys) {
+    return keys.map(function (k) {
       var t = LK.TEMPLATES[k] || { label: "Blank page", blurb: "No sections. Build it yourself from Add to page.", preset: state.preset, sections: [] };
       var c = LK.PRESETS[t.preset] ? LK.PRESETS[t.preset].colors : state.colors;
       var meta = k === "blank" ? "Keeps your current style" : LK.PRESETS[t.preset].label + " · " + LK.PAIRINGS[t.pairing].label + " · " + t.sections.length + " sections";
@@ -640,6 +657,7 @@
     if (k === "blank") { next = JSON.parse(JSON.stringify(state)); next.sections = []; }
     state = next; sel = { sectionId: null, blockId: null };
     commit(); $("templates").close();
+    setViewport(state.shell === "mobile" ? "mobile" : "desktop");
     if (canvas) canvas.fitWidth();
     toast((LK.TEMPLATES[k] ? LK.TEMPLATES[k].label : "Blank page") + " applied. Double-click any text to edit it.");
   });

@@ -10,7 +10,7 @@
 ## Spacing
 
 - Everything is a multiple of `space.unit` (6, 8 or 10px, set by density). No one-off values like 13px or 27px.
-- Vertical rhythm between sections is `space.section` (64 / 96 / 128px). Inside a section, use 2–3 steps of the scale, and keep the step from heading to its content smaller than the gap between groups.
+- Vertical rhythm between sections is `space.section` (60 / 96 / 130px, always a multiple of `space.unit`). Inside a section, use 2–3 steps of the scale, and keep the step from heading to its content smaller than the gap between groups.
 - Related things sit closer together than unrelated things. If two elements are equidistant from everything, the reader can't tell what belongs to what.
 
 ## Section patterns

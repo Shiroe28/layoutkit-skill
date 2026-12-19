@@ -1,4 +1,4 @@
-﻿# layoutkit in 40 seconds
+# layoutkit in 42.5 seconds
 
 [Watch the video](layoutkit.mp4) · [Open the setup guide](../../README.md#try-the-studio-about-2-minutes)
 
@@ -8,13 +8,14 @@ The video uses on-screen instructions and instrumental music. You can follow it 
 
 | Time | What happens |
 | --- | --- |
-| 0:00 | A page assembles in 3D. Choose the layout before asking AI to code it. |
-| 0:05 | In the studio, choose **Restaurant or café** to load Juniper. |
-| 0:10 | Double-click the dinner hours, type the new schedule, then press Enter. |
-| 0:15 | Click **Copy Master Prompt**. Paste the result into your AI coding tool. |
-| 0:20 | In our test, the generated page kept the copy and order of all eight sections. It fit at 375, 768 and 1280 pixels wide. |
-| 0:25 | Compare how much text the skill needs for different tasks. |
-| 0:32.5 | Download and unzip the project, open `studio/index.html` and pick a template. |
+| 0:00 | A page bursts apart and the camera flies through its red ring. Choose the layout before asking AI to code it. |
+| 0:05 | Compare the six starting layouts. |
+| 0:07.5 | In the studio, choose **Restaurant or café** to load Juniper. |
+| 0:12.5 | Double-click the dinner hours, type the new schedule, then press Enter. |
+| 0:17.5 | Click **Copy Master Prompt**. Paste the result into your AI coding tool. |
+| 0:22.5 | In our test, the generated page kept the copy and order of all eight sections. It fit at 375, 768 and 1280 pixels wide. |
+| 0:27.5 | Compare how much text the skill needs for different tasks. |
+| 0:35 | The pieces reassemble. Download and unzip the project, open `studio/index.html` and pick a template. |
 
 ## What the numbers mean
 
@@ -42,4 +43,4 @@ npm run render
 ffmpeg -i out/layoutkit.mp4 -c copy -movflags +faststart out/share.mp4
 ~~~
 
-The timeline in `src/Composition.tsx` runs at 24 frames per second. The music and clicks in `score.py` follow a 96 BPM beat. The screenshots are local files in `public/`. DM Sans and Instrument Serif load from the installed font packages.
+The timeline in `src/Composition.tsx` runs at 24 frames per second. The opening and closing share 76 transparent Blender frames. The motion, light and camera paths live in `layout.py`. The music, impacts and clicks in `score.py` follow a 96 BPM beat. The screenshots are local files in `public/`. DM Sans and Instrument Serif load from the installed font packages.

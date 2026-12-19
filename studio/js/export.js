@@ -126,6 +126,7 @@
       "4. Build the sections in the listed order, using each heading and every `copy` text as written and following each section's notes. Don't add sections. For `custom` sections, build the listed columns and elements exactly, in order.",
       "5. Make it responsive (375px, 768px, 1280px) and accessible: visible focus styles, 44px tap targets, real labels.",
       "6. Before you finish, check the result against every Constraint, and run `node scripts/slop-check.mjs <changed files>` if the skill is installed. Report anything you couldn't follow.",
+      "7. If you build more pages or app screens for this project later, reuse the same tokens and constraints for them.",
       "",
       "Don't use gradients, glassmorphism, glows, decorative icons, emoji, card grids for features, fake logos or fake statistics, and don't write hype copy (unlock, supercharge, seamless, revolutionize, next-gen).",
       "",

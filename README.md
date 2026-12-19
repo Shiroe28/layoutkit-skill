@@ -19,7 +19,7 @@ layoutkit has two parts that fix this. Each one works on its own.
 | | What it is | Who it's for |
 | --- | --- | --- |
 | **The studio** | A design tool in your browser. Pick a template, change the words and colors, then copy your design as one prompt. | Anyone. No coding needed. |
-| **The skill** | Design rules your AI coding tool reads before it writes any code, so it avoids the generic look on every project. | People who use Claude Code, Codex, Cursor or similar tools. |
+| **The skill** | Design rules your AI coding tool reads before it writes any code, so it avoids the generic look on every project: landing pages, dashboards, settings screens and mobile apps. | People who use Claude Code, Codex, Cursor or similar tools. |
 
 ## Pick your path
 
@@ -100,6 +100,9 @@ No. The studio works on its own, and its Master Prompt includes the key rules. T
 **Do I need to know how to code?**
 Not to design. You need an AI coding tool to turn the design into a working website.
 
+**Is it only for landing pages?**
+No. The skill also has rules for app screens: dashboards, tables, settings and mobile apps. Your design.md keeps working after the landing page too. Ask your AI tool to build any other page or screen "using design.md" and it reuses the same colors, fonts and spacing.
+
 **Which AI tools does it work with?**
 The setup steps above cover Claude Code, Codex and Cursor. Any tool that accepts a pasted prompt can use the Master Prompt.
 
@@ -117,7 +120,7 @@ studio (your design)  →  design.md  →  AI tool + layoutkit rules  →  your 
 
 - **design.md** is the file the studio exports (**Export design.md**). It lists your colors, fonts, spacing and sections, plus any text you wrote. Save it in your project's main folder and your AI tool treats it as the plan.
 - **The Master Prompt** is a ready-to-paste message that includes design.md and tells the tool how to use it.
-- **The rules** in [`rules/`](rules/) cover layout, color, type, buttons and forms, images, and a checklist the tool runs before it says it's done.
+- **The rules** in [`rules/`](rules/) cover layout, app screens, color, type, buttons and forms, images, and a checklist the tool runs before it says it's done.
 
 ### How much it costs your AI tool
 
@@ -126,9 +129,10 @@ AI tools read text in small pieces called tokens (roughly 4 characters each), an
 | What the tool reads | About how many tokens |
 | --- | ---: |
 | The one-line skill description (always loaded) | 70 |
-| A small UI fix (skill + banned list + checklist) | 1,800 |
-| A landing page from scratch (plus layout, color, type, components, images) | 4,300 |
-| Building from your design.md (plus the design.md rules) | 4,300 |
+| A small UI fix (skill + banned list + checklist) | 1,900 |
+| A landing page from scratch (plus layout, color, type, components, images) | 4,400 |
+| An app screen or dashboard (plus app screens, components, color, type) | 4,400 |
+| Building from your design.md (plus the design.md rules) | 4,500 |
 | A Master Prompt from the studio | 1,500–2,700, depending on the template |
 
 For comparison, today's coding tools can hold hundreds of thousands of tokens, so a whole landing page with layoutkit uses a few percent of that. These are estimates; run `node scripts/token-budget.mjs` for the current numbers per file and per template. The studio also shows the estimate when you export.
@@ -169,7 +173,7 @@ node scripts/token-budget.mjs
 SKILL.md                 entry point the agent loads
 rules/                   one topic per file, loaded only when needed
   slop-blocklist.md      banned patterns, each with its replacement
-  layout.md  color.md  typography.md  components.md  imagery.md
+  layout.md  app-screens.md  color.md  typography.md  components.md  imagery.md
   design-md.md           spec for the design.md file the studio exports
   review-checklist.md    pre-ship audit
   blender-lane.md        optional 3D asset lane

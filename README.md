@@ -11,6 +11,8 @@ Ask an AI tool such as Claude Code, Codex or Cursor for "a landing page" and you
 
 You can use either part on its own, but they work best together. Everything is free and open source.
 
+[Watch the 40-second walkthrough](docs/promo/layoutkit.mp4?raw=true) or [read the steps and token estimates](docs/promo/README.md).
+
 ## Try the studio (about 2 minutes)
 
 You don't need to install anything or create an account.

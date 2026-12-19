@@ -166,12 +166,12 @@ function Wordmark() {
           fontSize: 65,
           letterSpacing: -2,
           marginTop: 37,
-          opacity: move(f, 70, 81),
-          transform: "translateY(" + move(f, 70, 83, 45, 0) + "px)",
+          opacity: move(f, 67, 76),
+          transform: "translateY(" + move(f, 67, 77, 45, 0) + "px)",
         }}
       >
-        Design the page.{" "}
-        <i style={{ ...title(81), color: "#ff8056" }}>Let AI code it.</i>
+        Not your average{" "}
+        <i style={{ ...title(81), color: "#ff8056" }}>design skill.</i>
       </div>
     </AbsoluteFill>
   );
@@ -247,6 +247,95 @@ const samples = [
   "restaurant",
   "shop",
 ];
+function Skill() {
+  const f = useCurrentFrame();
+  const request = " to design a caf\u00e9 website.";
+  const letters = Math.floor(
+    interpolate(f, [10, 33], [0, request.length], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    }),
+  );
+  return (
+    <AbsoluteFill style={{ backgroundColor: ink, color: paper }}>
+      <Head label="The skill" />
+      <div
+        style={{
+          ...at(0, 256),
+          width: 1920,
+          ...title(140),
+          textAlign: "center",
+        }}
+      >
+        <Rise>
+          Ask your AI to <i style={{ color: "#ff8056" }}>use the skill.</i>
+        </Rise>
+      </div>
+      <div
+        style={{
+          ...at(177, 500),
+          width: 1566,
+          boxSizing: "border-box",
+          padding: "48px 54px",
+          border: "2px solid #928979",
+          borderRadius: 26,
+          fontSize: 68,
+          letterSpacing: -2.6,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          opacity: move(f, 2, 12),
+          transform: "translateY(" + move(f, 2, 16, 62, 0) + "px)",
+        }}
+      >
+        <div>
+          Use <strong style={{ color: "#ff916a" }}>layoutkit</strong>
+          {request.slice(0, letters)}
+          <span
+            style={{
+              opacity: f < 35 || f % 24 < 12 ? 1 : 0,
+              borderLeft: "4px solid #ff916a",
+              marginLeft: 5,
+            }}
+          />
+        </div>
+        <svg
+          width="86"
+          height="86"
+          viewBox="0 0 86 86"
+          style={{ transform: "scale(" + move(f, 31, 44, 0.86, 1) + ")" }}
+        >
+          <circle
+            cx="43"
+            cy="43"
+            r="43"
+            fill={letters === request.length ? paper : "#746e64"}
+          />
+          <path
+            d="M43 64V22M24 41L43 22L62 41"
+            fill="none"
+            stroke={ink}
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+      <div
+        style={{
+          ...at(0, 776),
+          width: 1920,
+          textAlign: "center",
+          fontSize: 42,
+          letterSpacing: -0.8,
+          color: "#ded7c9",
+        }}
+      >
+        <Rise delay={18}>The skill guides spacing, type and color.</Rise>
+      </div>
+    </AbsoluteFill>
+  );
+}
 function Gallery() {
   const f = useCurrentFrame();
   return (
@@ -260,11 +349,11 @@ function Gallery() {
           ...title(116),
         }}
       >
-        <Rise>Six starting points.</Rise>
+        <Rise>Or preview layouts in Studio.</Rise>
       </div>
       {samples.map((key, i) => {
         const k = move(f, 2 + i * 2, 29 + i * 2);
-        const exit = move(f, 44 + (i % 3) * 2, 60, 0, 1, true);
+        const exit = move(f, 64 + (i % 3) * 2, 80, 0, 1, true);
         const x = ((i % 3) - 1) * 609,
           y = i < 3 ? -186 : 186;
         return (
@@ -799,87 +888,58 @@ function Film() {
           <Intro />
         </Sequence>
         <Sequence
-          name="Six real templates"
+          name="Give the skill a brief"
           from={5 * fps}
-          durationInFrames={2.5 * fps}
+          durationInFrames={80}
         >
+          <Skill />
+        </Sequence>
+        <Sequence name="Six real templates" from={200} durationInFrames={80}>
           <Gallery />
         </Sequence>
-        <Sequence
-          name="Choose Juniper"
-          from={7.5 * fps}
-          durationInFrames={5 * fps}
-        >
+        <Sequence name="Choose Juniper" from={280} durationInFrames={5 * fps}>
           <Pick />
         </Sequence>
         <Sequence
           name="Edit dinner hours"
-          from={12.5 * fps}
+          from={400}
           durationInFrames={5 * fps}
         >
           <Edit />
         </Sequence>
-        <Sequence
-          name="Hand off to AI"
-          from={17.5 * fps}
-          durationInFrames={5 * fps}
-        >
+        <Sequence name="Hand off to AI" from={520} durationInFrames={5 * fps}>
           <Copy />
         </Sequence>
-        <Sequence
-          name="Test result"
-          from={22.5 * fps}
-          durationInFrames={5 * fps}
-        >
+        <Sequence name="Test result" from={640} durationInFrames={5 * fps}>
           <Result />
         </Sequence>
-        <Sequence
-          name="Context estimates"
-          from={27.5 * fps}
-          durationInFrames={7.5 * fps}
-        >
+        <Sequence name="Context estimates" from={760} durationInFrames={140}>
           <Budget />
         </Sequence>
         <Sequence
           name="Quick start"
-          from={35 * fps}
+          from={37.5 * fps}
           durationInFrames={7.5 * fps}
         >
           <Close />
         </Sequence>
       </Track>
       <Track name="Scene transitions">
-        <Sequence
-          name="Template reveal"
-          from={5 * fps - 10}
-          durationInFrames={23}
-        >
+        <Sequence name="Template reveal" from={200 - 10} durationInFrames={23}>
           <Plates color="#b13417" vertical />
         </Sequence>
-        <Sequence
-          name="Select template"
-          from={7.5 * fps - 10}
-          durationInFrames={23}
-        >
+        <Sequence name="Select template" from={280 - 10} durationInFrames={23}>
           <Plates color={clay} />
         </Sequence>
-        <Sequence
-          name="Into the prompt"
-          from={17.5 * fps - 10}
-          durationInFrames={23}
-        >
+        <Sequence name="Into the prompt" from={520 - 10} durationInFrames={23}>
           <Plates color={ink} vertical />
         </Sequence>
-        <Sequence
-          name="Into the build"
-          from={22.5 * fps - 10}
-          durationInFrames={23}
-        >
+        <Sequence name="Into the build" from={640 - 10} durationInFrames={23}>
           <Plates color="#233628" />
         </Sequence>
         <Sequence
           name="Into the comparison"
-          from={27.5 * fps - 10}
+          from={760 - 10}
           durationInFrames={23}
         >
           <Plates color={paper} vertical />
@@ -896,6 +956,6 @@ export const MyComposition = () => (
     width={1920}
     height={1080}
     fps={24}
-    durationInFrames={1020}
+    durationInFrames={1080}
   />
 );

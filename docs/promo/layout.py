@@ -1,5 +1,7 @@
 """Render the floating page assembly. Run blender -b -P layout.py -- PATH/TO/form"""
 import math
+import random
+from mathutils import Vector
 import os
 import sys
 import bpy
@@ -28,16 +30,16 @@ if prefs.compute_device_type == "OPTIX":
     scene.cycles.denoiser = "OPTIX"
 scene.render.use_persistent_data = True
 scene.render.film_transparent = True
-scene.render.resolution_x = scene.render.resolution_y = 864
+scene.render.resolution_x = 1536
+scene.render.resolution_y = 864
 scene.render.fps = 24
 scene.view_settings.view_transform = "Standard"
 scene.world = bpy.data.worlds.new("Ambient")
 scene.world.color = (.38, .36, .32)
 bpy.ops.object.camera_add(location=(0, 0, 14))
 scene.camera = bpy.context.object
-scene.camera.data.type = "ORTHO"
-scene.camera.data.ortho_scale = 9.4
-for x, y, power, size in [(-4, 5, 670, 5), (5, -2, 210, 3)]:
+scene.camera.data.lens = 33
+for x, y, power, size in [(-4, 5, 780, 5), (6, -2, 310, 3), (3, 6, 230, 2)]:
     bpy.ops.object.light_add(type="AREA", location=(x, y, 7))
     lamp = bpy.context.object
     lamp.data.energy = power
@@ -51,13 +53,13 @@ def paint(name, rgb):
     mat.use_nodes = True
     shader = mat.node_tree.nodes.get("Principled BSDF")
     shader.inputs["Base Color"].default_value = (*rgb, 1)
-    shader.inputs["Roughness"].default_value = .38
+    shader.inputs["Roughness"].default_value = .27
     return mat
 
 
 paper = paint("Porcelain", (.81, .77, .67))
 ink = paint("Ink", (.023, .022, .019))
-rust = paint("Vermilion", (.76, .099, .024))
+rust = paint("Vermilion", (.90, .082, .012))
 sand = paint("Clay", (.48, .39, .28))
 bpy.ops.object.empty_add()
 rig = bpy.context.object
@@ -107,13 +109,72 @@ def ease(t):
     return t*t*(3-2*t)
 
 
-for frame in range(96):
-    t = ease(frame / 95)
-    rig.rotation_euler = (.36+.17*t, -.64+.96*t, -.28+.47*t)
-    rig.location = (.1-.3*t, .26-.06*t, 0)
-    for obj, (x, y, z), height, delay in parts:
-        gap = 1-ease((frame-delay)/50)
-        obj.location = (x, y, z + gap*height)
-    ring.rotation_euler = (-.35, .15, 1.7*(1-t))
-    scene.render.filepath = os.path.join(out, f"{frame:03}.png")
+# Distances are in camera space. Keep the central lens clear for the fly-through.
+rng = random.Random(33)
+accents = []
+alloy = paint("Brushed aluminium", (.64, .65, .69))
+alloy.node_tree.nodes.get("Principled BSDF").inputs["Metallic"].default_value = .82
+for i in range(48):
+    size = rng.uniform(.06, .27)
+    if i % 5 == 0:
+        bpy.ops.mesh.primitive_torus_add(major_radius=size*1.35, minor_radius=size*.32,
+                                        major_segments=48, minor_segments=16)
+        bpy.ops.object.shade_smooth()
+    elif i % 3:
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=size, segments=32, ring_count=16)
+        bpy.ops.object.shade_smooth()
+    else:
+        bpy.ops.mesh.primitive_cube_add(size=1)
+        tile = bpy.context.object
+        tile.dimensions = (size*3.2, size*1.5, size*.68)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        edge = tile.modifiers.new("Fillet", "BEVEL")
+        edge.width, edge.segments = size*.22, 4
+    accent = bpy.context.object
+    accent.data.materials.append([rust, paper, alloy, rust, ink][i % 5])
+    accents.append((accent, i*2.4, rng.uniform(2.4, 7.7), rng.uniform(-1.5, 5.8),
+                    rng.randrange(0, 9), rng.uniform(-3, 3)))
+
+# Each browser piece follows its own path after the impact.
+paths = [
+    (-10, -3, -3), (1, 5, 1), (-3, 2, 4), (-2, 2.6, 3), (-1, 3.1, 2),
+    (-6, 2, 2), (-4, .5, 3), (-5, -1, 2), (-4, -2.2, 1), (-2, -3, 3),
+    (6, 1, .7), (0, 0, 4), (2.6, -1.85, 4.4)
+]
+spin = [Vector([rng.uniform(-1, 1) for _ in range(3)]) for _ in paths]
+for frame in range(76):
+    turn = ease(frame/38)
+    burst = ease((frame-31)/21)
+    exit_t = ease((frame-51)/21)
+    push = ease((frame-47)/28)
+    scene.camera.location.z = 14 + 2.4*(1-ease(frame/32)) - 5*push
+    rig.location = (3.55-.38*turn, .24, .48*turn)
+    rig.rotation_euler = (.43-.19*turn, -.57+.95*turn, -.24+.42*turn)
+    matrix = rig.rotation_euler.to_matrix()
+    for i, (obj, xyz, lift, delay) in enumerate(parts):
+        obj.parent = None
+        k = ease((frame-31-delay*.13)/20)
+        a = Vector(xyz)
+        # Brief anticipation, followed by outward motion with a turning arc.
+        a.z += lift*.24*(ease((frame-19)/8)-ease((frame-27)/4))
+        start = matrix @ a + rig.location
+        target = Vector(paths[i])
+        target.x *= 1+exit_t*2
+        target.y *= 1+exit_t*2
+        arc = math.sin(k*math.pi)
+        obj.location = start.lerp(target, k) + Vector((0, spin[i].y*arc, .6*arc))
+        obj.rotation_euler = Vector(rig.rotation_euler) + spin[i]*(k+exit_t*1.9)
+    ring.location = (ring.location.x, ring.location.y, ring.location.z+5.7*push)
+    ring.rotation_euler = (-.2+.64*burst-.44*push,
+                           .23+math.pi*2*burst-.23*push, -.35*turn)
+    for obj, angle, r, depth, delay, roll in accents:
+        t = min(1, max(0, (frame-32-delay)/40))
+        obj.hide_render = t == 0
+        radius = r*(1-(1-t)**4)*(1+exit_t*1.8)
+        theta = angle+.86*t
+        obj.location = (3.4*(1-burst)+radius*math.cos(theta),
+                        .74*radius*math.sin(theta), depth*burst+2*t)
+        obj.rotation_euler = (roll*t*3, theta, roll*t*2)
+        obj.scale = (ease(t*6),)*3
+    scene.render.filepath = os.path.join(out, f"flight-{frame:03}.png")
     bpy.ops.render.render(write_still=True)

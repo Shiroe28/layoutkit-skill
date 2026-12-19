@@ -219,7 +219,7 @@
       return '<li class="section-item' + (s.id === sel.sectionId ? " is-selected" : "") + '" draggable="true" data-id="' + esc(s.id) + '">' +
         '<span class="grip" aria-hidden="true">⋮⋮</span>' +
         '<button class="section-select" data-act="select" aria-pressed="' + (s.id === sel.sectionId) + '" title="Alt+↑/↓ to move">' +
-        "<strong>" + label + "</strong><small>" + esc(sectionSummary(s)) + "</small></button>" +
+        "<strong>" + label + '</strong><small title="' + esc(sectionSummary(s)) + '">' + esc(sectionSummary(s)) + "</small></button>" +
         '<button class="icon-btn" data-act="up" aria-label="Move ' + label + ' up"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
         '<button class="icon-btn" data-act="down" aria-label="Move ' + label + ' down"' + (last ? " disabled" : "") + ">↓</button>" +
         '<button class="icon-btn" data-act="remove" aria-label="Remove ' + label + '">×</button></li>';

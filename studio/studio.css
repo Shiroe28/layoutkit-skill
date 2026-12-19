@@ -73,7 +73,7 @@ input[type="range"] { width: 100%; accent-color: var(--text); }
 .grip { color: #B0B0AA; font-size: 12px; letter-spacing: -2px; user-select: none; width: 12px; }
 .section-select { flex: 1; min-width: 0; overflow: hidden; text-align: left; border: 0; background: transparent; padding: 4px 2px; cursor: pointer; }
 .section-select strong { display: block; font-weight: 500; }
-.section-select small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.section-select small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--muted); font-size: 12px; line-height: 1.35; overflow: hidden; overflow-wrap: anywhere; }
 
 /* Presets */
 .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }

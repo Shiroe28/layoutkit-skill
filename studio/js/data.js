@@ -25,9 +25,9 @@
   };
 
   LK.DENSITIES = {
-    compact:     { label: "Compact",     unit: 6,  section: 64 },
+    compact:     { label: "Compact",     unit: 6,  section: 60 },
     comfortable: { label: "Comfortable", unit: 8,  section: 96 },
-    spacious:    { label: "Spacious",    unit: 10, section: 128 }
+    spacious:    { label: "Spacious",    unit: 10, section: 130 }
   };
 
   LK.MAX_WIDTHS = { 960: "Narrow · 960", 1120: "Default · 1120", 1280: "Wide · 1280" };

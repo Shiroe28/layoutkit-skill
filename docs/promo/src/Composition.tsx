@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import {
   AbsoluteFill,
   Composition,
@@ -97,51 +97,241 @@ function Head({ label }: { label: string }) {
     </div>
   );
 }
-function Form({ end = false }) {
-  const f = useCurrentFrame(),
-    idx = end ? Math.round(move(f, 0, 95, 54, 95, true)) : Math.min(95, f);
+// The film opens and closes on opposite sides of the same Blender camera move.
+function Flight({ frame }: { frame: number }) {
   return (
     <Img
-      src={staticFile("form/" + String(idx).padStart(3, "0") + ".png")}
-      style={{
-        ...at(end ? 1020 : 860, end ? 125 : 50),
-        width: end ? 900 : 1050,
-        transform: "translateY(" + -10 * Math.sin(f * 0.045) + "px)",
-      }}
+      src={staticFile("form/flight-" + String(frame).padStart(3, "0") + ".png")}
+      style={{ ...at(0, 0), width: 1920 }}
     />
   );
 }
-function Intro() {
+function Wordmark() {
   const f = useCurrentFrame();
+  const zoom = interpolate(
+    f,
+    [54, 63, 68, 76, 92, 113, 120],
+    [0.07, 0.22, 0.59, 1.04, 1, 1.025, 1.24],
+    { extrapolateLeft: "clamp" },
+  );
   return (
-    <AbsoluteFill>
-      <Head label="Visual layout studio" />
-      <Form />
-      <div style={{ ...at(100, 275), ...title(159) }}>
-        <Rise delay={-10}>Another generic</Rise>
-        <Rise delay={-5}>
-          AI <i style={{ color: red }}>website?</i>
-        </Rise>
+    <AbsoluteFill
+      style={{
+        justifyContent: "center",
+        alignItems: "center",
+        color: paper,
+        transform: "scale(" + zoom + ")",
+        opacity: move(f, 53, 61),
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 52,
+          marginTop: -36,
+        }}
+      >
+        <svg width="258" height="240" viewBox="0 0 52 48">
+          <path fill={paper} d="M0 2h52v10H0zM0 17h19v29H0z" />
+          <path fill="#ff5624" d="M24 17h28v29H24z" />
+        </svg>
         <div
           style={{
-            fontFamily: sans,
-            fontSize: 55,
-            letterSpacing: -2,
-            lineHeight: 1.13,
-            marginTop: 76,
-            fontWeight: 500,
-            opacity: move(f, 47, 58),
-            transform: "translateY(" + move(f, 47, 60, 24, 0) + "px)",
+            display: "flex",
+            fontSize: 314,
+            fontWeight: 760,
+            letterSpacing: -20,
+            lineHeight: 1.15,
           }}
         >
-          Design the page first.
-          <br />
-          Then let AI write the code.
+          {Array.from("layoutkit").map((c, i) => (
+            <span
+              key={i}
+              style={{
+                display: "inline-block",
+                transform:
+                  "translateY(" +
+                  move(f, 61 + i, 76 + i, i % 2 ? -42 : 42, 0) +
+                  "px)",
+              }}
+            >
+              {c}
+            </span>
+          ))}
         </div>
+      </div>
+      <div
+        style={{
+          fontSize: 65,
+          letterSpacing: -2,
+          marginTop: 37,
+          opacity: move(f, 70, 81),
+          transform: "translateY(" + move(f, 70, 83, 45, 0) + "px)",
+        }}
+      >
+        Design the page.{" "}
+        <i style={{ ...title(81), color: "#ff8056" }}>Let AI code it.</i>
       </div>
     </AbsoluteFill>
   );
 }
+function Intro() {
+  const f = useCurrentFrame();
+  const exit = move(f, 28, 40, 0, 1, true);
+  const portal = interpolate(
+    f,
+    [50, 54, 60, 63, 65, 67, 68],
+    [0, 195, 300, 465, 620, 940, 1290],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
+  return (
+    <AbsoluteFill style={{ background: clay }}>
+      <AbsoluteFill
+        style={{
+          transform: "translateX(" + -1050 * exit + "px)",
+          opacity: 1 - exit,
+        }}
+      >
+        <div
+          style={{
+            ...at(103, 104),
+            fontWeight: 660,
+            fontSize: 36,
+            letterSpacing: -1.5,
+          }}
+        >
+          layoutkit
+        </div>
+        <div
+          style={{
+            ...at(91, 277),
+            lineHeight: 0.96,
+            letterSpacing: -13,
+            fontWeight: 660,
+            fontSize: 198,
+          }}
+        >
+          <Rise delay={-9}>Same old</Rise>
+          <div
+            style={{
+              ...title(260),
+              color: red,
+              fontStyle: "italic",
+              transform: "translateX(" + move(f, 0, 13, -80, 0) + "px)",
+            }}
+          >
+            AI site?
+          </div>
+        </div>
+      </AbsoluteFill>
+      <AbsoluteFill
+        style={{
+          backgroundColor: ink,
+          clipPath: "circle(" + portal + "px at 50% 50%)",
+        }}
+      >
+        <Wordmark />
+      </AbsoluteFill>
+      {f < 76 ? <Flight frame={f} /> : null}
+    </AbsoluteFill>
+  );
+}
+
+// The six actual Studio layouts fan out into a contact sheet.
+const samples = [
+  "saas",
+  "agency",
+  "portfolio",
+  "services",
+  "restaurant",
+  "shop",
+];
+function Gallery() {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#b13417", perspective: 1900 }}>
+      <div
+        style={{
+          ...at(0, 61),
+          width: 1920,
+          textAlign: "center",
+          color: paper,
+          ...title(116),
+        }}
+      >
+        <Rise>Six starting points.</Rise>
+      </div>
+      {samples.map((key, i) => {
+        const k = move(f, 2 + i * 2, 29 + i * 2);
+        const exit = move(f, 44 + (i % 3) * 2, 60, 0, 1, true);
+        const x = ((i % 3) - 1) * 609,
+          y = i < 3 ? -186 : 186;
+        return (
+          <Img
+            key={key}
+            src={staticFile("hero-" + key + ".webp")}
+            style={{
+              ...at(670, 425),
+              width: 580,
+              borderRadius: 9,
+              boxShadow: "0 24px 52px #41130552",
+              transform:
+                "translate3d(" +
+                (x * k + 1560 * (1 - k)) +
+                "px," +
+                (y * k + 135 * (1 - k) - 1150 * exit) +
+                "px," +
+                (430 * (1 - k) - 35 * exit) +
+                "px) rotateY(" +
+                -58 * (1 - k) +
+                "deg) rotateZ(" +
+                (i - 2.5) * 14 * (1 - k) +
+                "deg)",
+            }}
+          />
+        );
+      })}
+    </AbsoluteFill>
+  );
+}
+
+// A row of ink, clay and vermilion printing plates passes across each cut.
+function Plates({
+  color,
+  vertical = false,
+}: {
+  color: string;
+  vertical?: boolean;
+}) {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden" }}>
+      {[red, clay, color].map((fill, i) => {
+        const t = interpolate(
+          f,
+          [i * 2, 9 + i * 2, 18 + i * 2],
+          [-104, 0, 104],
+          {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: Easing.bezier(0.65, 0, 0.35, 1),
+          },
+        );
+        return (
+          <AbsoluteFill
+            key={i}
+            style={{
+              backgroundColor: fill,
+              transform: (vertical ? "translateY(" : "translateX(") + t + "%)",
+            }}
+          />
+        );
+      })}
+    </AbsoluteFill>
+  );
+}
+
 function Cursor({ x, y, clicks }: { x: number; y: number; clicks: number[] }) {
   const f = useCurrentFrame(),
     press = clicks.some((t) => f >= t && f < t + 2);
@@ -265,8 +455,14 @@ function Pick() {
         ) : (
           <div
             style={{
-              transform: "translate(112px,14px)",
-              opacity: move(f, 91, 96),
+              transformOrigin: "50% 50%",
+              transform:
+                "translate(112px,14px) perspective(1800px) rotateY(" +
+                move(f, 91, 107, -29, 0) +
+                "deg) scale(" +
+                (move(f, 91, 105, 0.67, 1) + move(f, 108, 121, 0, 1.64, true)) +
+                ")",
+              opacity: move(f, 91, 96) - move(f, 115, 121),
             }}
           >
             <Crop name="studio" x={0} y={0} w={1008} h={630} s={0.7} />
@@ -291,6 +487,8 @@ function Edit() {
       <div
         style={{
           ...at(152, 339),
+          opacity: move(f, 0, 5),
+          scale: String(move(f, 0, 13, 0.91, 1)),
           transform: "translateY(" + move(f, 0, 10, 40, 0) + "px)",
         }}
       >
@@ -361,6 +559,9 @@ function Copy() {
         <div
           style={{
             ...at(806, 311),
+            rotate: move(f, 46, 60, 0, 7, true) + "deg",
+            scale: String(move(f, 45, 59, 1, 0.84, true)),
+            opacity: move(f, 52, 60, 1, 0),
             transform: "translateX(" + move(f, 0, 16, 95, 0) + "px)",
           }}
         >
@@ -375,6 +576,8 @@ function Copy() {
         <div
           style={{
             ...at(790, 238),
+            rotate: move(f, 60, 80, -8, 0) + "deg",
+            scale: String(move(f, 60, 76, 0.82, 1)),
             opacity: move(f, 60, 67),
             transform: "translateY(" + move(f, 60, 73, 40, 0) + "px)",
           }}
@@ -417,6 +620,12 @@ function Result() {
       <div
         style={{
           ...at(949, 187),
+          transform:
+            "perspective(2100px) rotateY(" +
+            move(f, 0, 29, -27, 0) +
+            "deg) translateY(" +
+            move(f, 0, 25, 770, 0) +
+            "px)",
           width: 825,
           height: 893,
           overflow: "hidden",
@@ -427,7 +636,7 @@ function Result() {
           src={staticFile("site.png")}
           style={{
             width: 825,
-            transform: "translateY(" + move(f, 36, 108, 0, -981, true) + "px)",
+            transform: "translateY(" + move(f, 36, 99, 0, -981, true) + "px)",
           }}
         />
       </div>
@@ -484,7 +693,9 @@ function Budget() {
                 fontWeight: 580,
               }}
             >
-              {v.toLocaleString("en-US")}
+              {Math.round(
+                move(f, 14 + i * 9, 47 + i * 9, 0, Number(v)),
+              ).toLocaleString("en-US")}
             </div>
           </div>
         ))}
@@ -495,6 +706,7 @@ function Budget() {
             fontSize: 39,
             letterSpacing: -0.9,
             opacity: move(f, 77, 92),
+            transform: "translateX(" + move(f, 77, 93, -80, 0) + "px)",
           }}
         >
           Juniper’s exported Master Prompt{" "}
@@ -508,12 +720,27 @@ function Budget() {
   );
 }
 function Close() {
+  const f = useCurrentFrame();
+  const index =
+    f < 45 ? 75 - f : Math.max(0, Math.round(move(f, 45, 135, 30, 0, true)));
+  const fit = move(f, 35, 55, 1, 0.8);
+
   return (
     <AbsoluteFill style={{ backgroundColor: clay }}>
-      <Head label="Free and open source" />
-      <Form end />
+      <AbsoluteFill
+        style={{
+          transformOrigin: "82% 50%",
+          transform:
+            "scale(" + fit + ") translateY(" + move(f, 35, 55, 0, 30) + "px)",
+        }}
+      >
+        <Flight frame={index} />
+      </AbsoluteFill>
+      <AbsoluteFill style={{ opacity: move(f, 41, 52) }}>
+        <Head label="Free and open source" />
+      </AbsoluteFill>
       <div style={{ ...at(100, 210), ...title(143) }}>
-        <Rise>
+        <Rise delay={40}>
           Try <i style={{ color: red }}>layoutkit.</i>
         </Rise>
       </div>
@@ -523,7 +750,7 @@ function Close() {
           "Open studio/index.html.",
           "Pick a template and start editing.",
         ].map((line, i) => (
-          <Rise key={line} delay={10 + i * 13}>
+          <Rise key={line} delay={50 + i * 13}>
             <div
               style={{
                 padding: "21px 0",
@@ -552,7 +779,7 @@ function Close() {
           letterSpacing: -1.9,
         }}
       >
-        <Rise delay={26}>github.com/Shiroe28/layoutkit-skill</Rise>
+        <Rise delay={60}>github.com/Shiroe28/layoutkit-skill</Rise>
       </div>
     </AbsoluteFill>
   );
@@ -564,46 +791,98 @@ function Film() {
       style={{ backgroundColor: paper, color: ink, fontFamily: sans }}
     >
       <Track name="Walkthrough">
-        <Sequence name="The problem" from={0} durationInFrames={5 * fps}>
+        <Sequence
+          name="Break apart and fly through"
+          from={0}
+          durationInFrames={5 * fps}
+        >
           <Intro />
         </Sequence>
         <Sequence
-          name="Choose Juniper"
+          name="Six real templates"
           from={5 * fps}
+          durationInFrames={2.5 * fps}
+        >
+          <Gallery />
+        </Sequence>
+        <Sequence
+          name="Choose Juniper"
+          from={7.5 * fps}
           durationInFrames={5 * fps}
         >
           <Pick />
         </Sequence>
         <Sequence
           name="Edit dinner hours"
-          from={10 * fps}
+          from={12.5 * fps}
           durationInFrames={5 * fps}
         >
           <Edit />
         </Sequence>
         <Sequence
           name="Hand off to AI"
-          from={15 * fps}
+          from={17.5 * fps}
           durationInFrames={5 * fps}
         >
           <Copy />
         </Sequence>
-        <Sequence name="Test result" from={20 * fps} durationInFrames={5 * fps}>
+        <Sequence
+          name="Test result"
+          from={22.5 * fps}
+          durationInFrames={5 * fps}
+        >
           <Result />
         </Sequence>
         <Sequence
           name="Context estimates"
-          from={25 * fps}
+          from={27.5 * fps}
           durationInFrames={7.5 * fps}
         >
           <Budget />
         </Sequence>
         <Sequence
           name="Quick start"
-          from={32.5 * fps}
+          from={35 * fps}
           durationInFrames={7.5 * fps}
         >
           <Close />
+        </Sequence>
+      </Track>
+      <Track name="Scene transitions">
+        <Sequence
+          name="Template reveal"
+          from={5 * fps - 10}
+          durationInFrames={23}
+        >
+          <Plates color="#b13417" vertical />
+        </Sequence>
+        <Sequence
+          name="Select template"
+          from={7.5 * fps - 10}
+          durationInFrames={23}
+        >
+          <Plates color={clay} />
+        </Sequence>
+        <Sequence
+          name="Into the prompt"
+          from={17.5 * fps - 10}
+          durationInFrames={23}
+        >
+          <Plates color={ink} vertical />
+        </Sequence>
+        <Sequence
+          name="Into the build"
+          from={22.5 * fps - 10}
+          durationInFrames={23}
+        >
+          <Plates color="#233628" />
+        </Sequence>
+        <Sequence
+          name="Into the comparison"
+          from={27.5 * fps - 10}
+          durationInFrames={23}
+        >
+          <Plates color={paper} vertical />
         </Sequence>
       </Track>
       <Audio src={staticFile("score.wav")} />
@@ -617,6 +896,6 @@ export const MyComposition = () => (
     width={1920}
     height={1080}
     fps={24}
-    durationInFrames={960}
+    durationInFrames={1020}
   />
 );

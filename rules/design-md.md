@@ -110,6 +110,7 @@ Build custom sections exactly as listed: same ratio, same elements, same order. 
 3. Build `sections` **in order**. Use the `heading` as the section's heading copy and treat `notes` as instructions from the person. `copy` (optional) holds the person's own text for the rest of the section, keyed by slot (`lead`, `primary`, `f1.title`, `q1`, `link1`, …): use it verbatim. For `custom` sections, build the `columns` and their elements exactly as listed instead. Don't add sections that aren't listed. If a section needs content you don't have, use a marked placeholder.
 4. Follow every bullet under `## Constraints`.
 5. Don't touch `render` unless you're asked for 3D assets (see `blender-lane.md`).
+6. Building more pages or app screens later? Reuse the same tokens for all of them, even though `sections` only lists one page. For app screens, follow `app-screens.md` for structure.
 
 ## Writing one by hand
 

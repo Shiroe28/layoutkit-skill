@@ -9,7 +9,7 @@ Build UI that looks designed on purpose. Your defaults (centered hero, gradient,
 
 ## Workflow
 
-1. **`design.md` exists** (project root, or where the user points)? It is the source of truth. Follow [rules/design-md.md](rules/design-md.md) exactly; don't add sections, colors or effects.
+1. **`design.md` exists** (project root, or where the user points)? It is the source of truth. Follow [rules/design-md.md](rules/design-md.md) exactly; don't add sections, colors or effects. Its tokens also apply to every other page or screen you build in the project.
 2. **No `design.md`?** Pick one color preset ([rules/color.md](rules/color.md)), one font pairing ([rules/typography.md](rules/typography.md)) and a density. Tell the user your choice in one line; don't ask unless they want to be involved.
 3. **Build**, loading only the rule files the task touches.
 4. **Audit** with [rules/review-checklist.md](rules/review-checklist.md). If Node is available, run `node <skill-dir>/scripts/slop-check.mjs <changed paths>` and fix or justify every finding.
@@ -20,6 +20,7 @@ Build UI that looks designed on purpose. Your defaults (centered hero, gradient,
 | --- | --- |
 | [slop-blocklist](rules/slop-blocklist.md) | Always. Banned patterns and their replacements. |
 | [layout](rules/layout.md) | Page structure, sections, grids, spacing. |
+| [app-screens](rules/app-screens.md) | Dashboards, tables, settings, mobile apps: any screen behind a sign-in. |
 | [color](rules/color.md) | Choosing or applying color, dark mode. |
 | [typography](rules/typography.md) | Fonts, type scale, headings, copy. |
 | [components](rules/components.md) | Buttons, cards, forms, nav, tables, states. |

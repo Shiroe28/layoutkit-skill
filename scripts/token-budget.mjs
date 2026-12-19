@@ -23,7 +23,8 @@ const scenarios = {
   "Small UI fix": base,
   "Landing page from scratch": [...base, "layout", "color", "typography", "components", "imagery"],
   "Build from design.md": [...base, "design-md", "layout", "components"],
-  "Everything loaded": [...base, "layout", "color", "typography", "components", "imagery", "design-md", "blender-lane"],
+  "App screen or dashboard": [...base, "app-screens", "components", "color", "typography"],
+  "Everything loaded": [...base, "layout", "app-screens", "color", "typography", "components", "imagery", "design-md", "blender-lane"],
 };
 
 const rows = Object.entries(scenarios).map(([name, files]) => ({

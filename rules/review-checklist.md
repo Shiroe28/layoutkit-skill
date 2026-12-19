@@ -25,6 +25,11 @@ Before calling UI work finished, fix anything that fails or tell the user why it
 - [ ] Sections in exactly the listed order, no extras; custom sections match their ratio and elements, in order.
 - [ ] Token values match the JSON block; every `notes` field and Constraint bullet is honored.
 
+## App screens (if any)
+
+- [ ] Every screen uses the same shell and a page header with at most one primary action.
+- [ ] Tables and lists have loading, empty and error states; status isn't shown by color alone.
+
 ## Accessibility and states
 
 - [ ] Visible `:focus-visible` on every interactive element.

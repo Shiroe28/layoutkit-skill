@@ -11,19 +11,20 @@ Ask an AI tool such as Claude Code, Codex or Cursor for "a landing page" and you
 
 You can use either part on its own, but they work best together. Everything is free and open source.
 
-[Watch the studio walkthrough](docs/promo/layoutkit.mp4?raw=true) or [read the steps and token estimates](docs/promo/README.md).
+**[Open the studio in your browser](https://shiroe28.github.io/layoutkit-skill/)** · [Watch the walkthrough](docs/promo/layoutkit.mp4?raw=true) · [Read the steps and token estimates](docs/promo/README.md).
 
 ## Try the studio (about 2 minutes)
 
 You don't need to install anything or create an account.
 
-1. **Download layoutkit.** On this page, click the green **Code** button, then **Download ZIP**. Unzip the file.
-2. **Open the studio.** In the unzipped folder, open the `studio` folder and double-click `index.html`. It opens in your web browser.
-3. **Pick a template.** Choose the one closest to what you're making: SaaS product, agency or studio, restaurant or café, professional services, online shop, personal portfolio, or a blank page.
+1. **Open the studio.** Go to **[shiroe28.github.io/layoutkit-skill](https://shiroe28.github.io/layoutkit-skill/)**.
+
+   To use it offline instead, click the green **Code** button on this page, then **Download ZIP**. Unzip it, open the `studio` folder and double-click `index.html`.
+2. **Pick a template.** Choose the one closest to what you're making: SaaS product, agency or studio, restaurant or café, professional services, online shop, personal portfolio, or a blank page.
 
    ![The template picker in the layoutkit studio](docs/images/studio-templates.webp)
 
-4. **Make it yours.**
+3. **Make it yours.**
    - **Change any text:** double-click it, type, then press Enter.
    - **Change the look:** use the panel on the right for colors, fonts, spacing and rounded corners.
    - **Change the order:** drag sections up or down in the list on the left, or add new ones from **Add to page**.
@@ -32,7 +33,7 @@ You don't need to install anything or create an account.
 
    ![Editing a template in the layoutkit studio](docs/images/studio-editing.webp)
 
-5. **Hand it to your AI tool.** Click **Copy Master Prompt** and paste it into Claude Code, Codex, Cursor or a similar tool. The prompt contains your whole design, so the tool can build the page from it.
+4. **Hand it to your AI tool.** Click **Copy Master Prompt** and paste it into Claude Code, Codex, Cursor or a similar tool. The prompt contains your whole design, so the tool can build the page from it.
 
 Your work saves in your browser as you go, so closing the tab is safe. The studio never sends your design anywhere. The only thing it loads from the internet is the font you choose, from Google Fonts.
 

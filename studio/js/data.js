@@ -56,9 +56,11 @@
     chart:    { label: "Chart",        variants: ["bars"],                             heading: "Hours by day",     app: true },
     table:    { label: "Table",        variants: ["rows"],                             heading: "Recent entries",   app: true },
     items:    { label: "List rows",    variants: ["rows"],                             heading: "Upcoming",         app: true },
+    player:   { label: "Music player", variants: ["album"], heading: "Afterglow", app: true },
+    booking:  { label: "Reservation", variants: ["terrace"], heading: "Reserve a table", app: true },
     form:     { label: "Settings form", variants: ["two-column", "stacked"],           heading: "Profile",          app: true },
     empty:    { label: "Empty state",  variants: ["left", "centered"],                 heading: "No reports yet",   app: true },
-    tabbar:   { label: "Tab bar",      variants: ["bottom"],                           heading: "Tabs",             app: true }
+    tabbar:   { label: "Tab bar",      variants: ["bottom", "dining", "glass"],                           heading: "Tabs",             app: true }
   };
 
   /* What the page is: a marketing site, a signed-in web app, or a phone app. Sets the preview frame. */
@@ -283,14 +285,21 @@
       ]
     },
     mobile: {
-      label: "Mobile app", blurb: "Phone app: top bar, lists, an empty state and bottom tabs.", shell: "mobile",
-      name: "Juniper app", preset: "earth", pairing: "fraunces-sourcesans", density: "comfortable", radius: 2, columns: 2,
+      label: "Table booking", blurb: "Mobile restaurant reservations with a date, party size and available times.", shell: "mobile",
+      name: "Juniper app", preset: "earth", pairing: "fraunces-sourcesans", density: "comfortable", radius: 8, columns: 2,
       sections: [
-        S("appbar", "compact", "Tonight", { action: "Change date" }),
-        S("items", "rows", "Tables available", { rows: "4", "i1.title": "6:00 pm · Bar seats", "i1.meta": "Up to 2 guests", "i1.value": "Book", "i2.title": "7:30 pm · Window table", "i2.meta": "Up to 4 guests", "i2.value": "Book", "i3.title": "8:15 pm · Terrace", "i3.meta": "Up to 6 guests, heated", "i3.value": "Book", "i4.title": "9:00 pm · Bar seats", "i4.meta": "Up to 2 guests", "i4.value": "Book" }),
-        S("items", "rows", "Your bookings", { rows: "2", "i1.title": "Saturday · 7:00 pm", "i1.meta": "Table for 4 · Birthday", "i1.value": "Confirmed", "i2.title": "Thursday 9 Jan · 6:30 pm", "i2.meta": "Private room · 12 guests", "i2.value": "Deposit due" }),
-        S("empty", "left", "No past visits yet", { body: "Your visits and receipts will show up here after your first dinner.", primary: "See this week's menu" }),
-        S("tabbar", "bottom", "Tabs", { t1: "Book", t2: "Menu", t3: "Visits", t4: "Profile" })
+        S("appbar", "compact", "Juniper", { action: "My bookings" }),
+        S("booking", "terrace", "Reserve a table", { date: "Tonight, 14 Jun", guests: "2 guests", label: "Available times", time1: "6:00 pm", time2: "7:30 pm", time3: "8:15 pm", primary: "Continue" }),
+        S("tabbar", "dining", "Tabs", { t1: "Book", t2: "Menu", t3: "Visits", t4: "Profile" })
+      ]
+    },
+    music: {
+      label: "Music player", blurb: "Mobile player with album artwork, playback controls and a floating glass tab bar.", shell: "mobile",
+      name: "Soundings", preset: "charcoal", pairing: "intertight-inter", density: "comfortable", radius: 16, columns: 1,
+      sections: [
+        S("appbar", "compact", "Now playing", { action: "Queue" }),
+        S("player", "album", "Afterglow", { artist: "Mira Vale", elapsed: "1:24", duration: "3:52" }),
+        S("tabbar", "glass", "Navigation", { t1: "Playing", t2: "Explore", t3: "Search", t4: "Library" })
       ]
     },
     portfolio: {

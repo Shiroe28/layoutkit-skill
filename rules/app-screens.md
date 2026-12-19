@@ -12,8 +12,8 @@ Pick one per product, and keep it on every screen.
 | **Top bar** | Web apps with 2–4 areas | The site nav pattern from `components.md`, but the current area is marked and the primary action is contextual. |
 | **Mobile** | Phone apps | A top bar (screen title on the left, at most one text action on the right) and a bottom tab bar with 3–5 labelled tabs. Content scrolls between them. |
 
-- The sidebar and tab bar use `bg` or `surface`, separated from content by a 1px `border`. No shadow, blur or tinted brand panel.
-- Mark the current area with weight plus a 2px `accent` rule or text color. Not a filled pill.
+- The sidebar and tab bar use `bg` or `surface`, separated from content by a 1px `border`. Only an explicitly selected mobile `tabbar` variant `glass` floats with blur, an active pill and a solid fallback for reduced transparency.
+- Mark the current area with weight plus a 2px `accent` rule or text color. Reserve filled pills for the glass variant.
 - Below 768px, a sidebar becomes a top bar with a menu button. Don't squeeze it into an icon rail unless the icons already exist in the product.
 - Tab labels are always visible. Icons are optional and only from one set the project already uses. Never emoji.
 

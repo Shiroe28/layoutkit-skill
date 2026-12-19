@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 375">
+  <defs>
+    <g id="sprig" fill="#163d31">
+      <path d="M0 0Q30 34 103 34" fill="none" stroke="#163d31" stroke-width="4"/>
+      <path d="M17 14Q32-15 60-14Q48 9 17 14M38 24Q59-2 89 5Q72 25 38 24M60 30Q85 20 111 29Q92 41 60 30M13 13Q27 19 35 54Q12 43 13 13M39 24Q73 36 75 63Q46 52 39 24M78 33Q114 35 122 55Q98 58 78 33"/>
+    </g>
+    <g id="glass">
+      <path d="M-16 0H16Q25 46 0 46Q-25 46-16 0" fill="#fff5cf" fill-opacity=".58" stroke="#fff7e1" stroke-width="3"/>
+      <path d="M-16 20H16Q16 44 0 44Q-16 44-16 20" fill="#b52d1a"/>
+      <path d="M0 45V81M-16 81H16M-11 6V28" stroke="#fff7e1" stroke-width="3" fill="none"/>
+    </g>
+  </defs>
+  <path fill="#f7cd8e" d="M0 0h750v375H0z"/>
+  <circle cx="460" cy="95" r="49" fill="#fff5cc"/>
+  <path fill="#cb7350" d="M0 92Q90 60 160 101T351 134L496 170H0M750 43L643 117 564 137 501 172H750"/>
+  <path fill="#24746d" d="M0 157H750V375H0z"/>
+  <path fill="#f9c879" d="M427 162h66l-24 6 50 4-63 4 29 5-78 5 38-9-22-4 26-6zM448 192h52l-67 6zM413 205h57l-32 5z"/>
+  <path stroke="#90b7a0" stroke-width="3" d="M311 172h60m-110 24h83m-16 14h50m130-22h57m-60 34h102m-333 21h160m-90 19h93m118-19h77"/>
+  <path fill="#fff3d0" d="M355 191l19-46v46zm23-32 12 32h-12zM351 195h44l-9 6h-29z"/>
+  <path fill="#255143" d="M0 79L213 111 262 145 310 161 332 180 213 181 0 240M750 88L618 132 593 173 533 200H750"/>
+  <path fill="#fae8bb" d="M0 111h93V90h66v39h44v-15h29v47h36v25H0z"/>
+  <path fill="#dd582f" d="M85 90l38-25 43 25zm106 24 23-17 25 17zM130 116h13v23h-13zm83 11h8v13h-8zm-41 13h17v15h-17z"/>
+  <path d="M0 252L750 270V375H0z" fill="#d2693c"/>
+  <path d="M0 230L750 248V265L0 247z" fill="#ffdfa1"/>
+  <path d="M0 308Q175 258 358 320L463 375H0z" fill="#fbe8bc"/>
+  <path fill="#dd5331" d="M0 327l85-36 43-2L0 350zm0 48 180-86 41 2L61 375zm127 0 135-79 36 8-111 71zm121 0 81-64 29 9-56 55zm105 0 31-42 29 16-8 26z"/>
+  <ellipse cx="215" cy="336" rx="101" ry="28" fill="#fff6d9"/>
+  <ellipse cx="215" cy="334" rx="81" ry="19" fill="none" stroke="#24746d" stroke-width="4"/>
+  <path d="M179 327q21-30 57-9t16 23h-60z" fill="#e79723"/>
+  <use href="#glass" x="315" y="219"/><use href="#glass" x="106" y="228"/>
+  <path d="M0 197Q61 78 148 13L183 0H0M750 375H621Q674 241 683 0H750" fill="#153b30"/>
+  <use href="#sprig" transform="translate(0 170) rotate(-46) scale(1.6)"/>
+  <use href="#sprig" transform="translate(0 211) rotate(-12)"/>
+  <use href="#sprig" transform="translate(90 -6) scale(1.5)"/>
+  <use href="#sprig" transform="translate(204 -26) scale(1.1)"/>
+  <use href="#sprig" transform="translate(750 83) rotate(153) scale(1.8)"/>
+  <use href="#sprig" transform="translate(716 183) scale(-1.2 1.2)"/>
+  <use href="#sprig" transform="translate(720 330) rotate(186) scale(1.8)"/>
+  <use href="#sprig" transform="translate(642 396) rotate(212) scale(1.6)"/>
+  <g fill="#f77124"><circle cx="93" cy="70" r="29"/><circle cx="175" cy="23" r="23"/><circle cx="650" cy="83" r="33"/><circle cx="702" cy="127" r="26"/><circle cx="612" cy="308" r="32"/></g>
+</svg>

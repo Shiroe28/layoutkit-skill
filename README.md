@@ -2,24 +2,22 @@
 
 ![The layoutkit studio on a screen, rendered in Blender](docs/images/cover.webp)
 
-**Design your website in your browser, then let your AI coding tool build exactly that, without the generic "AI look".**
+**Design a website, dashboard or mobile screen in your browser.** Pick a template, make it yours and copy one prompt into your AI coding tool.
 
-Free and open source. No account and no install needed to try it.
+**[Open Studio](https://shiroe28.github.io/layoutkit-skill/)** · Free and open source. No account or installation required.
 
-[![The 45-second layoutkit walkthrough. Click to watch it with sound.](docs/images/walkthrough-preview.webp)](https://shiroe28.github.io/layoutkit-skill/walkthrough.mp4)
+[![The 50-second layoutkit walkthrough. Click to watch it with sound.](docs/images/walkthrough-preview.webp)](https://shiroe28.github.io/layoutkit-skill/walkthrough.mp4)
 
-**[Open the studio](https://shiroe28.github.io/layoutkit-skill/)** · [Watch the walkthrough with sound](https://shiroe28.github.io/layoutkit-skill/walkthrough.mp4) · [Read the video steps](docs/promo/README.md)
+[Watch the walkthrough with sound](https://shiroe28.github.io/layoutkit-skill/walkthrough.mp4) · [Read the video steps](docs/promo/README.md)
 
 ## Why it exists
 
-Ask an AI tool such as Claude Code, Codex or Cursor for "a landing page" and you tend to get the same page every time: a purple gradient, a grid of identical boxes with an icon in each, see-through "glass" panels and a "✨ New" badge.
+When you ask an AI tool to build a page, it often picks the layout, colors and typography for you. layoutkit lets you make those choices first.
 
-layoutkit has two parts that fix this. Each one works on its own.
+- **Studio** gives you a visual editor. You can arrange sections, edit text and try different styles without writing code.
+- **The skill** guides Claude Code, Codex or Cursor as it writes the code. It tells the tool which design rules to read for the task and how to reuse your choices on other screens.
 
-| | What it is | Who it's for |
-| --- | --- | --- |
-| **The studio** | A design tool in your browser. Pick a website, web app or mobile app template, change the words and colors, then copy your design as one prompt. | Anyone. No coding needed. |
-| **The skill** | Design rules your AI coding tool reads before it writes any code, so it avoids the generic look on every project: landing pages, dashboards, settings screens and mobile apps. | People who use Claude Code, Codex, Cursor or similar tools. |
+You can use either one on its own or combine them.
 
 ## Pick your path
 
@@ -32,9 +30,10 @@ layoutkit has two parts that fix this. Each one works on its own.
 About 2 minutes. Nothing to install.
 
 1. **Open the studio** at **[shiroe28.github.io/layoutkit-skill](https://shiroe28.github.io/layoutkit-skill/)**.
-2. **Pick a template.** Choose the one closest to what you're making.
-   - **Websites:** SaaS product, agency or studio, restaurant or café, professional services, online shop, personal portfolio, or a blank page.
-   - **Apps:** a web app dashboard (sidebar, key numbers, chart, table) or a mobile app (top bar, lists, bottom tabs).
+2. **Choose from nine templates** or start with a blank page. Click **Templates** in the top bar to switch designs.
+   - **Websites** include SaaS, agency, restaurant, professional services, shop and portfolio layouts.
+   - **Web app dashboard** includes a sidebar, weekly totals, a chart and an approvals table.
+   - **Table booking** and **Music player** open in the mobile preview.
 
    ![The template picker in the layoutkit studio](docs/images/studio-templates.webp)
 
@@ -47,9 +46,15 @@ About 2 minutes. Nothing to install.
 
    ![Editing a template in the layoutkit studio](docs/images/studio-editing.webp)
 
-4. **Hand it to your AI tool.** Click **Copy Master Prompt** and paste it into Claude Code, Codex, Cursor or a similar tool. The prompt contains your whole design, so the tool can build the page from it.
+4. **Hand it to your AI tool.** Click **Copy Master Prompt** and paste it into Claude Code, Codex, Cursor or a similar tool. The prompt includes your layout, text and design settings. Describe any behavior you need, such as saving a reservation or playing audio.
 
-Your work saves in your browser as you go, so closing the tab is safe. The studio never sends your design anywhere. The only thing it loads from the internet is the font you choose, from Google Fonts.
+Studio saves your current design in this browser. Use **Export design.md** to keep a separate copy before starting another project.
+
+### Try the mobile templates
+
+![Table booking with time slots and Music player with a floating glass tab bar](docs/images/mobile-templates.webp)
+
+Both templates are editable screen previews. To try the frosted bar on either screen, select **Tab bar** in the section list and choose **Floating glass (mobile)** under **Variant**. Choose **bottom** for plain text tabs.
 
 <details>
 <summary>Use the studio offline</summary>
@@ -90,7 +95,7 @@ Folders whose names start with a dot can be hidden. Turn on "show hidden files" 
 Copy the layoutkit folder into your project, for example as `vendor/layoutkit`. Then add these two lines to the file your tool reads its instructions from (`AGENTS.md` for Codex, the rules file for Cursor):
 
 ```md
-For any UI work, follow ./vendor/layoutkit/SKILL.md and the files in ./vendor/layoutkit/rules/.
+For UI work, follow ./vendor/layoutkit/SKILL.md and load only the rule files the task needs.
 If ./design.md exists, it is the source of truth for tokens and section order.
 ```
 
@@ -100,7 +105,7 @@ If ./design.md exists, it is the source of truth for tokens and section order.
 No. The studio works on its own, and its Master Prompt includes the key rules. The skill improves results and covers every design task, not only one page.
 
 **Do I need to know how to code?**
-Not to design. You need an AI coding tool to turn the design into a working website.
+You can design without coding. An AI coding tool or a developer can turn the preview into a working site or app.
 
 **Is it only for landing pages?**
 No. The studio has web app and mobile app templates, and **Page type** (Site, Web app or Mobile) switches any design between them. The skill also has rules for app screens: dashboards, tables, settings and mobile apps. Your design.md keeps working after the landing page too. Ask your AI tool to build any other page or screen "using design.md" and it reuses the same colors, fonts and spacing.
@@ -117,31 +122,34 @@ Nowhere. It stays in your browser until you copy or export it.
 ## How it works
 
 ```
-studio (your design)  →  design.md  →  AI tool + layoutkit rules  →  your website
+studio (your design)  →  design.md  →  AI tool + layoutkit rules  →  your site or app
 ```
 
 - **design.md** is the file the studio exports (**Export design.md**). It lists your colors, fonts, spacing and sections, plus any text you wrote. Save it in your project's main folder and your AI tool treats it as the plan.
 - **The Master Prompt** is a ready-to-paste message that includes design.md and tells the tool how to use it.
 - **The rules** in [`rules/`](rules/) cover layout, app screens, color, type, buttons and forms, images, and a checklist the tool runs before it says it's done.
 
-### How much it costs your AI tool
+### How many tokens does layoutkit use?
 
-AI tools read text in small pieces called tokens (roughly 4 characters each), and every tool has a limit on how many it can keep in mind at once. layoutkit is built to use as few as possible: the tool loads only the rule files a task needs, and each rule is written once.
+AI tools read text in small pieces called tokens. The skill asks your tool to load only the rules it needs. **Work on reducing token usage is ongoing.**
+
+The estimates below count about four characters per input token. Each task row includes the skill body and its relevant rules. The Master Prompt is counted separately.
 
 | What the tool reads | About how many tokens |
 | --- | ---: |
 | The one-line skill description (always loaded) | 70 |
 | A small UI fix (skill + banned list + checklist) | 1,900 |
 | A landing page from scratch (plus layout, color, type, components, images) | 4,400 |
-| An app screen or dashboard (plus app screens, components, color, type) | 4,400 |
-| Building from your design.md (plus the design.md rules) | 4,500 |
+| An app screen or dashboard (plus app screens, components, color, type) | 4,500 |
+| Building from your design.md (plus the design.md rules) | 4,900 |
+| Loading the skill body and all rule files | 8,700 |
 | A Master Prompt from the studio | 1,500–2,800, depending on the template |
 
-For comparison, today's coding tools can hold hundreds of thousands of tokens, so a whole landing page with layoutkit uses a few percent of that. These are estimates; run `node scripts/token-budget.mjs` for the current numbers per file and per template. The studio also shows the estimate when you export.
+Actual usage depends on the model, project files, conversation and generated code. Studio shows an estimate when you export. Run `node scripts/token-budget.mjs` for the latest breakdown. The walkthrough uses an earlier snapshot from before the music player was added.
 
 ### Optional: matching 3D images with Blender
 
-If you want 3D hero images, layoutkit can render them in [Blender](https://www.blender.org/) (free 3D software) using the colors and lighting from your design.md, so they look made for your page. The cover image at the top of this page was made this way, with the real studio on the screen. The template sample art in the studio came from the same script.
+If you want 3D hero images, layoutkit can render them in [Blender](https://www.blender.org/) (free 3D software) using the colors and lighting from your design.md, so they look made for your page. The cover image at the top of this page was made this way, with the real studio on the screen. The website templates also include sample Blender renders.
 
 ```bash
 blender -b -P blender/render_hero.py -- --design design.md --out hero.png --engine cycles

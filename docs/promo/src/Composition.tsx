@@ -732,77 +732,100 @@ function Result() {
     </AbsoluteFill>
   );
 }
+// Studio captures use the same viewport sizes as the template previews.
+function Chrome({ children, w }: { children: React.ReactNode; w: number }) {
+  return (
+    <div
+      style={{
+        width: w,
+        borderRadius: 14,
+        overflow: "hidden",
+        backgroundColor: paper,
+        boxShadow: "0 40px 90px #0009, 0 0 0 1px #ffffff1f",
+      }}
+    >
+      <div style={{ height: 34, display: "flex", alignItems: "center", gap: 9, padding: "0 16px", backgroundColor: "#e9e2d4" }}>
+        {[red, "#b59a7a", "#fffaf0"].map((c) => (
+          <i key={c} style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: c, boxShadow: "inset 0 0 0 1px #0002" }} />
+        ))}
+      </div>
+      {children}
+    </div>
+  );
+}
+function Apps() {
+  const f = useCurrentFrame();
+  const swap = move(f, 43, 65, 0, 1, true);
+  const enter = move(f, 4, 27);
+  return (
+    <AbsoluteFill style={{ backgroundColor: ink, color: paper }}>
+      <Head label="App templates" />
+      <div style={{ ...at(100, 155), ...title(105) }}>
+        <Rise>Websites, dashboards</Rise>
+        <Rise delay={4}><i style={{ color: "#ff916a" }}>and mobile apps.</i></Rise>
+      </div>
+      {["app-site.png", "app-dashboard.png"].map((src, i) => (
+        <div key={src} style={{
+          ...at(100, 407),
+          opacity: i ? swap : 1 - swap,
+          transform: `perspective(1800px) translateX(${i ? (1 - swap) * 290 : -swap * 290}px) translateY(${(1 - enter) * 380}px) rotateY(${i ? 20 * (1 - swap) : -20 * swap}deg)`,
+        }}>
+          <Chrome w={928}>
+            <Img src={staticFile(src)} style={{ width: "100%", display: "block" }} />
+          </Chrome>
+        </div>
+      ))}
+      <div style={{
+        ...at(1230, 143),
+        transform: `perspective(1700px) translateY(${(1 - enter) * 930}px) rotateY(${(1 - enter) * -36}deg) scale(${move(f, 25, 119, 1, 1.035)})`,
+        width: 424, padding: 12, borderRadius: 52, backgroundColor: "#0e0e0d",
+        boxShadow: "0 30px 65px #0009, 0 0 0 3px #80796b",
+      }}>
+        <Img src={staticFile("app-mobile.png")} style={{ width: 400, display: "block", borderRadius: 40 }} />
+      </div>
+    </AbsoluteFill>
+  );
+}
+
+// Snapshot of node scripts/token-budget.mjs. The test prompt is separate from the skill.
+const estimates = [
+  ["Small UI fix", 1884],
+  ["Landing page", 4406],
+  ["App or dashboard", 4436],
+  ["All rules loaded", 8604],
+] as const;
 function Budget() {
   const f = useCurrentFrame();
   return (
-    <AbsoluteFill>
+    <AbsoluteFill style={{ backgroundColor: paper }}>
       <Head label="Estimated input tokens" />
-      <div style={{ ...at(100, 210), ...title(114) }}>
-        <Rise>
-          The skill loads rules <i style={{ color: red }}>as needed.</i>
-        </Rise>
+      <div style={{ ...at(100, 180), ...title(110) }}>
+        <Rise>The skill loads rules <i style={{ color: red }}>as needed.</i></Rise>
       </div>
-      <div style={{ ...at(106, 405), width: 1700 }}>
-        {[
-          ["Small UI fix", 1783],
-          ["Landing page from scratch", 4305],
-          ["All rules loaded", 7063],
-        ].map(([label, v], i) => (
-          <div
-            key={label}
-            style={{
-              height: 133,
-              display: "flex",
-              alignItems: "center",
-              gap: 36,
-              fontSize: 43,
-              letterSpacing: -1.4,
-              borderTop: "2px solid #d6cdbd",
-              opacity: move(f, 9 + i * 9, 20 + i * 9),
-            }}
-          >
-            <div style={{ width: 558 }}>{label}</div>
-            <div style={{ width: 810 }}>
-              <div
-                style={{
-                  width: (810 * Number(v)) / 7063,
-                  height: 48,
-                  backgroundColor: i === 0 ? red : i === 1 ? ink : "#998f7f",
-                  transformOrigin: "left",
-                  transform:
-                    "scaleX(" + move(f, 14 + i * 9, 47 + i * 9, 0, 1) + ")",
-                }}
-              />
-            </div>
-            <div
-              style={{
-                fontVariantNumeric: "tabular-nums",
-                marginLeft: "auto",
-                fontSize: 58,
-                fontWeight: 580,
-              }}
-            >
-              {Math.round(
-                move(f, 14 + i * 9, 47 + i * 9, 0, Number(v)),
-              ).toLocaleString("en-US")}
+      <div style={{ ...at(105, 354), width: 1710 }}>
+        {estimates.map(([label, tokens], i) => (
+          <div key={label} style={{
+            height: 117, display: "flex", alignItems: "center", gap: 36,
+            fontSize: 46, letterSpacing: -1.4, borderTop: "2px solid #d6cdbd",
+            opacity: move(f, 7 + i * 6, 17 + i * 6),
+          }}>
+            <div style={{ width: 454 }}>{label}</div>
+            <div style={{
+              width: 940 * tokens / estimates[3][1], height: 44,
+              backgroundColor: i === 3 ? "#aaa192" : i === 0 ? red : ink,
+              transformOrigin: "left",
+              transform: `scaleX(${move(f, 12 + i * 6, 36 + i * 6)})`,
+            }} />
+            <div style={{ marginLeft: "auto", fontVariantNumeric: "tabular-nums", fontSize: 58, fontWeight: 580 }}>
+              {tokens.toLocaleString("en-US")}
             </div>
           </div>
         ))}
-        <div
-          style={{
-            borderTop: "2px solid #d6cdbd",
-            paddingTop: 44,
-            fontSize: 39,
-            letterSpacing: -0.9,
-            opacity: move(f, 77, 92),
-            transform: "translateX(" + move(f, 77, 93, -80, 0) + "px)",
-          }}
-        >
-          Juniper’s exported Master Prompt{" "}
-          <b style={{ color: red }}>≈ 2,265 tokens</b>
+        <div style={{ borderTop: "2px solid #d6cdbd", paddingTop: 32, fontSize: 42, letterSpacing: -1 }}>
+          <Rise delay={35}>Juniper test prompt alone <b style={{ color: red }}>&asymp; 2,265 tokens</b></Rise>
         </div>
-        <div style={{ fontSize: 29, marginTop: 16, color: "#665d50" }}>
-          Estimates use four characters per token. Model output is excluded.
+        <div style={{ fontSize: 31, marginTop: 15, color: "#665d50" }}>
+          Skill and rule files estimated at four characters per token. Output excluded.
         </div>
       </div>
     </AbsoluteFill>
@@ -835,9 +858,9 @@ function Close() {
       </div>
       <div style={{ ...at(105, 430), width: 920 }}>
         {[
-          "Download and unzip the project.",
-          "Open studio/index.html.",
-          "Pick a template and start editing.",
+          "Open the studio in your browser.",
+          "Pick a website or app template.",
+          "Paste the Master Prompt into your AI.",
         ].map((line, i) => (
           <Rise key={line} delay={50 + i * 13}>
             <div
@@ -868,7 +891,10 @@ function Close() {
           letterSpacing: -1.9,
         }}
       >
-        <Rise delay={60}>github.com/Shiroe28/layoutkit-skill</Rise>
+        <Rise delay={60}>shiroe28.github.io/layoutkit-skill</Rise>
+      </div>
+      <div style={{ ...at(104, 962), fontSize: 30, letterSpacing: -0.6, color: "#665d50" }}>
+        <Rise delay={66}>Code: github.com/Shiroe28/layoutkit-skill</Rise>
       </div>
     </AbsoluteFill>
   );
@@ -913,12 +939,15 @@ function Film() {
         <Sequence name="Test result" from={640} durationInFrames={5 * fps}>
           <Result />
         </Sequence>
-        <Sequence name="Context estimates" from={760} durationInFrames={140}>
+        <Sequence name="Websites and apps" from={760} durationInFrames={120}>
+          <Apps />
+        </Sequence>
+        <Sequence name="Token estimates" from={880} durationInFrames={140}>
           <Budget />
         </Sequence>
         <Sequence
           name="Quick start"
-          from={37.5 * fps}
+          from={42.5 * fps}
           durationInFrames={7.5 * fps}
         >
           <Close />
@@ -938,11 +967,14 @@ function Film() {
           <Plates color="#233628" />
         </Sequence>
         <Sequence
-          name="Into the comparison"
+          name="Into the apps"
           from={760 - 10}
           durationInFrames={23}
         >
-          <Plates color={paper} vertical />
+          <Plates color={ink} vertical />
+        </Sequence>
+        <Sequence name="Into token estimates" from={870} durationInFrames={23}>
+          <Plates color={paper} />
         </Sequence>
       </Track>
       <Audio src={staticFile("score.wav")} />
@@ -956,6 +988,6 @@ export const MyComposition = () => (
     width={1920}
     height={1080}
     fps={24}
-    durationInFrames={1080}
+    durationInFrames={1200}
   />
 );

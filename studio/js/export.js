@@ -53,6 +53,10 @@
   };
 
   /* Screen structure for app and mobile designs (rules/app-screens.md). */
+  function glassBar(st) {
+    return st.shell === "mobile" && st.sections.some(function (s) { return s.type === "tabbar" && s.variant === "glass"; });
+  }
+
   function shellConstraints(t) {
     var gap = t.space.unit * 5;
     if (t.shell === "app") return [
@@ -63,6 +67,7 @@
     ];
     if (t.shell === "mobile") return [
       "This is a phone app screen designed at 375px wide, not a website. Follow `rules/app-screens.md` if the skill is installed.",
+      glassBar(t) ? "Use a compact top bar. The user requested a floating glass bottom tab bar. Keep its four labels visible, with matching line icons above them and an inset high-contrast pill for the current tab. Float it 16px from the sides and above the bottom safe area. Reserve space below the content." :
       "The page header is a top bar: the screen title on the left and at most one text action on the right. The `tabbar` is fixed to the bottom with always-visible text labels; mark the current tab with weight and a 2px accent rule.",
       "Content scrolls between the top bar and the tab bar in one column. Sections are " + gap + "px apart. List rows are at least 56px tall with 1px dividers, not cards.",
       "Every tap target is at least 44×44px. Lists need loading, empty and error states."
@@ -75,10 +80,11 @@
     var hasCustom = t.sections.some(function (s) { return s.type === "custom"; });
     if (t.shell === "app" || t.shell === "mobile") {
       return shellConstraints(t).concat([
-        "Use only the seven palette tokens above. No other colors, and no gradients of any kind.",
+        "Use the seven palette tokens for the UI. No UI gradients. Illustrations and cover art can use their own colors.",
         "The accent (`" + t.color.accent + "`) is for the primary action, the current navigation item and at most one highlight per screen.",
+        glassBar(t) ? "Only the glass tab bar may use a translucent surface, thin rim, subtle shadow and 20px backdrop blur. Mark that requested blur with a slop-check-ignore comment. Use a solid surface when blur is unsupported or reduced transparency is requested. No other glass, glows or emoji." :
         "No glassmorphism or backdrop blur, glows, blobs, grain or decorative background shapes. No emoji in UI copy.",
-        "Use one radius everywhere: " + t.radius + "px" + (t.radius === 0 ? " (square corners)" : "") + ". Every spacing value is a multiple of " + t.space.unit + "px.",
+        (glassBar(t) ? "Except for the capsule bar, active tab and circular playback controls, use one radius: " : "Use one radius everywhere: ") + t.radius + "px" + (t.radius === 0 ? " (square corners)" : "") + ". Every spacing value is a multiple of " + t.space.unit + "px.",
         "Build the sections in exactly the order listed, with no additions. Use marked placeholders for content you don't have.",
         "Body text contrast is at least 4.5:1, and every interactive element has a visible focus style.",
         "If you build more screens for this product, reuse this shell, page header and these tokens on every one."
@@ -132,6 +138,9 @@
         });
       } else {
         L.push((i + 1) + ". **" + LK.SECTIONS[s.type].label + "** (`" + s.type + "`, variant `" + s.variant + "`): " + s.heading);
+        if (s.type === "player") L.push("   - Square cover art of a sailboat at sunset, title and artist beside a save button, progress from elapsed and duration, then shuffle, previous, pause, next and repeat. Echo the artwork behind the navigation.");
+        if (s.type === "booking") L.push("   - Full-width 2:1 illustration of a seaside terrace, then the heading, date and guest pickers, three time options in a row with the middle one selected, and a full-width primary button.");
+        if (s.type === "tabbar" && s.variant === "dining") L.push("   - Show calendar, menu, history and profile line icons above the labels.");
         if (s.copy) L.push("   - Copy: " + Object.keys(s.copy).map(function (k) { return "`" + k + "` “" + s.copy[k] + "”"; }).join(" · "));
       }
       if (s.notes) L.push("   - Notes: " + s.notes);
@@ -159,7 +168,7 @@
       "6. Before you finish, check the result against every Constraint, and run `node scripts/slop-check.mjs <changed files>` if the skill is installed. Report anything you couldn't follow.",
       "7. If you build more pages or app screens for this project later, reuse the same tokens and constraints for them.",
       "",
-      "Don't use gradients, glassmorphism, glows, decorative icons, emoji, card grids for features, fake logos or fake statistics, and don't write hype copy (unlock, supercharge, seamless, revolutionize, next-gen).",
+      "Don't use gradients, " + (glassBar(st) ? "" : "glassmorphism, ") + "glows, decorative icons, emoji, card grids for features, fake logos or fake statistics, and don't write hype copy (unlock, supercharge, seamless, revolutionize, next-gen).",
       "",
       "=== design.md ===",
       "",

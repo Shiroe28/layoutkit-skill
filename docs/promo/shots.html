@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Renders one studio template full-screen, without the studio around it, for the film's screenshots.
+     Usage: shots.html?t=mobile  (any key from LK.TEMPLATES). See capture.sh. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../studio/preview.css">
+<link id="fonts" rel="stylesheet">
+<style>
+  html, body { margin: 0; }
+  #preview { min-height: 100vh; }
+  .lk-shell-app, .lk-shell-mobile { min-height: 100vh; }
+  .lk-shell-mobile { width: 375px; margin: 0; border: 0; padding-bottom: 73px; }
+  .lk-shell-mobile .lk-tabbar { position: fixed; left: 0; width: 375px; bottom: 0; }
+  .lk-media.has-art > span { display: none; }
+</style>
+</head>
+<body>
+<div id="preview" class="lk"></div>
+<script src="../../studio/js/data.js"></script>
+<script src="../../studio/js/render.js"></script>
+<script>
+  var key = new URLSearchParams(location.search).get("t") || "restaurant";
+  var st = LK.fromTemplate(key);
+  var p = LK.PAIRINGS[st.pairing];
+  if (p.google) document.getElementById("fonts").href = "https://fonts.googleapis.com/css2?" + p.google + "&display=block";
+  // ?art=file.png puts a still in the hero (preview-only, like the studio's sample art).
+  var art = new URLSearchParams(location.search).get("art");
+  if (art) st.sections.forEach(function (x) { if (x.type === "hero") x.art = { src: "public/" + art, preset: st.preset }; });
+  LK.renderPreview(st, document.getElementById("preview"), {});
+</script>
+</body>
+</html>

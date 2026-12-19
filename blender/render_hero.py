@@ -154,13 +154,13 @@ def cyclorama(mat):
     bpy.context.collection.objects.link(obj)
     cove_r, cove_y = 4.0, 4.0  # cove radius; y where the wall starts
     # (y, z) points: flat floor, quarter-circle cove, vertical wall.
-    profile = [(-14.0, 0.0)]
+    profile = [(-60.0, 0.0)]
     for i in range(17):
         a = (math.pi / 2) * i / 16
         profile.append((cove_y - cove_r + math.sin(a) * cove_r, cove_r - math.cos(a) * cove_r))
-    profile.append((cove_y, 16.0))
+    profile.append((cove_y, 40.0))
     bm = bmesh.new()
-    half = 20.0
+    half = 60.0
     left = [bm.verts.new((-half, y, z)) for y, z in profile]
     right = [bm.verts.new((half, y, z)) for y, z in profile]
     for i in range(len(profile) - 1):
@@ -264,7 +264,7 @@ def build_camera(plan):
     target.location = (0.3, 0.2, 0.9)
     bpy.context.collection.objects.link(target)
     cam_data = bpy.data.cameras.new("Camera")
-    cam_data.lens = 55
+    cam_data.lens = 65
     cam_data.dof.use_dof = True
     cam_data.dof.focus_object = target
     cam_data.dof.aperture_fstop = 5.6

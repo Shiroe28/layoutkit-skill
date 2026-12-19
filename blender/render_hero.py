@@ -25,6 +25,7 @@ import math
 import os
 import re
 import sys
+import tempfile
 
 try:
     import bpy  # type: ignore
@@ -303,6 +304,53 @@ def set_color_management(scene, plan):
     vs.look = "None"
 
 
+def srgb_to_linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def calibrate_exposure(scene, plan):
+    """Render a small frame with headroom, measure the wall, and set exposure so it lands on the backdrop hex.
+
+    Without this, bright rigs on light palettes clip to white and the floor, its shadows and the
+    support objects disappear. Exposure scales linear light, so one measurement is enough.
+    """
+    r, vs = scene.render, scene.view_settings
+    keep = (r.resolution_x, r.resolution_y, r.filepath)
+    eevee_samples = getattr(scene.eevee, "taa_render_samples", None)
+    cycles_samples = scene.cycles.samples if plan["engine"] == "cycles" else None
+    base = -4.0
+    vs.exposure = base
+    r.resolution_x = 160
+    r.resolution_y = max(1, round(160 * plan["resolution"][1] / plan["resolution"][0]))
+    if eevee_samples is not None:
+        scene.eevee.taa_render_samples = 8
+    if cycles_samples is not None:
+        scene.cycles.samples = 8
+    tmp = os.path.join(tempfile.gettempdir(), "layoutkit-calibrate.png")
+    r.filepath = tmp
+    bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(tmp)
+    w, h = img.size
+    px = img.pixels[:]
+    values = []
+    for y in range(h - 1, h - 1 - max(1, h // 8), -1):  # top rows: the wall behind the subject
+        for x in range(w):
+            i = (y * w + x) * 4
+            values.append(0.2126 * srgb_to_linear(px[i]) + 0.7152 * srgb_to_linear(px[i + 1]) + 0.0722 * srgb_to_linear(px[i + 2]))
+    bpy.data.images.remove(img)
+    os.remove(tmp)
+    values.sort()
+    measured = values[len(values) // 2]
+    target = luminance(plan["colors"]["backdrop"])
+    vs.exposure = max(-8.0, min(4.0, base + math.log2(target / measured))) if measured > 0 else 0.0
+    r.resolution_x, r.resolution_y, r.filepath = keep
+    if eevee_samples is not None:
+        scene.eevee.taa_render_samples = eevee_samples
+    if cycles_samples is not None:
+        scene.cycles.samples = cycles_samples
+    print("layoutkit: exposure %.2f (wall measured %.4f, target %.4f)" % (vs.exposure, measured, target))
+
+
 def render(plan, save_blend=None):
     clear_scene()
     scene = bpy.context.scene
@@ -332,6 +380,9 @@ def render(plan, save_blend=None):
             backdrop.is_shadow_catcher = True
         else:
             backdrop.hide_render = True
+
+    if not plan["transparent"]:
+        calibrate_exposure(scene, plan)
 
     os.makedirs(os.path.dirname(plan["out"]) or ".", exist_ok=True)
     scene.render.filepath = plan["out"]

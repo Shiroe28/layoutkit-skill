@@ -483,9 +483,15 @@
       else render({});
       return;
     }
+    if (!blockEl) return;
+    // Replacing the preview between clicks prevents the browser's dblclick.
     var blk = e.target.closest(".lk-blk");
-    if (blk) return select(blockEl.dataset.id, blk.dataset.bid);
-    if (blockEl) select(blockEl.dataset.id, null);
+    sel = { sectionId: blockEl.dataset.id, blockId: blk ? blk.dataset.bid : null };
+    preview.querySelectorAll(".is-selected").forEach(function (el) { el.classList.remove("is-selected"); });
+    blockEl.classList.add("is-selected");
+    if (blk) blk.classList.add("is-selected");
+    renderSectionList();
+    renderInspector(false);
   });
   preview.addEventListener("dblclick", function (e) {
     var el = e.target.closest("[data-edit]");

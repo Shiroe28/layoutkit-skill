@@ -3,6 +3,7 @@
 // Estimate = characters / 4, close enough for English markdown to compare changes.
 // Usage: node scripts/token-budget.mjs [--json]
 import { readFileSync } from "node:fs";
+import vm from "node:vm";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,11 +31,26 @@ const rows = Object.entries(scenarios).map(([name, files]) => ({
   tokens: cost["SKILL.md body"] + files.reduce((sum, f) => sum + rule(f), 0),
 }));
 
+// What the studio hands to the agent: design.md alone, and the Master Prompt that wraps it.
+const ctx = { window: {} };
+vm.createContext(ctx);
+for (const f of ["data", "export"]) vm.runInContext(read(`studio/js/${f}.js`), ctx);
+const LK = ctx.window.LK;
+const designs = { "Default (Northwind)": LK.defaultState() };
+for (const [k, t] of Object.entries(LK.TEMPLATES)) designs[t.label] = LK.fromTemplate(k);
+const exports = Object.entries(designs).map(([name, st]) => ({
+  design: name,
+  designMd: tokens(LK.toDesignMd(st)),
+  masterPrompt: tokens(LK.toMasterPrompt(st)),
+}));
+
 if (process.argv.includes("--json")) {
-  console.log(JSON.stringify({ files: cost, scenarios: rows }, null, 2));
+  console.log(JSON.stringify({ files: cost, scenarios: rows, exports }, null, 2));
 } else {
   console.log("Per file (est. tokens)");
   for (const [f, t] of Object.entries(cost)) console.log(`  ${String(t).padStart(5)}  ${f}`);
   console.log("\nPer task, SKILL.md body + rule files loaded (est. tokens)");
   for (const r of rows) console.log(`  ${String(r.tokens).padStart(5)}  ${r.scenario}`);
+  console.log("\nStudio exports (est. tokens): design.md / Master Prompt");
+  for (const e of exports) console.log(`  ${String(e.designMd).padStart(5)} / ${String(e.masterPrompt).padStart(5)}  ${e.design}`);
 }

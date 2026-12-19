@@ -194,6 +194,78 @@
       }
       return '<footer class="lk-footer"><div class="lk-wrap lk-footer-simple"><span>' + t("legal", "© 2026 Northwind") + "</span><nav>" +
         ["Privacy", "Terms", "Contact"].map(function (l, i) { return '<a href="#">' + t("l" + (i + 1), l) + "</a>"; }).join("") + "</nav></div></footer>";
+    },
+
+    /* ---------------------------------------------------------------- app screens */
+    sidebar: function (s) {
+      var t = copier(s), links = ["Overview", "Timesheets", "Approvals", "Projects", "Reports", "Settings"];
+      return '<aside class="lk-sidebar"><a class="lk-wordmark" href="#" data-edit="heading">' + esc(s.heading) + "</a>" +
+        '<nav class="lk-side-nav">' + links.map(function (l, i) {
+          return '<a href="#"' + (i === 0 ? ' class="is-current" aria-current="page"' : "") + ">" + t("n" + (i + 1), l) + "</a>";
+        }).join("") + "</nav>" +
+        '<p class="lk-side-user"><strong>' + t("user", "Priya Shah") + "</strong>" + t("org", "Northpoint Studio") + "</p>" +
+        '<button class="lk-menu" aria-label="Open menu">Menu</button></aside>';
+    },
+    appbar: function (s) {
+      var t = copier(s);
+      if (s.variant === "compact") {
+        return '<header class="lk-topbar"><div class="lk-wrap lk-topbar-in"><h1 class="lk-topbar-title" data-edit="heading">' + esc(s.heading) + "</h1>" +
+          '<a class="lk-link" href="#">' + t("action", "Filter") + "</a></div></header>";
+      }
+      return '<header class="lk-sec lk-appbar"><div class="lk-wrap lk-appbar-in"><div>' + head(s, "h1", "lk-app-h1") +
+        '<p class="lk-sub">' + t("sub", "14–20 December · 12 people") + "</p></div>" +
+        '<div class="lk-actions-inline"><a class="lk-btn lk-btn-secondary" href="#">' + t("secondary", "Export") + '</a><a class="lk-btn lk-btn-primary" href="#">' + t("primary", "New entry") + "</a></div></div></header>";
+    },
+    chart: function (s) {
+      var t = copier(s), days = [["Mon", 82], ["Tue", 90], ["Wed", 100], ["Thu", 74], ["Fri", 58], ["Sat", 6], ["Sun", 0]], today = 3;
+      return '<section class="lk-sec"><div class="lk-wrap"><div class="lk-sec-head">' + head(s, "h2", "lk-app-h2") + '<p class="lk-sub">' + t("sub", "Today is highlighted.") + "</p></div>" +
+        '<div class="lk-chart" role="img" aria-label="Bar chart of hours by day">' + days.map(function (d, i) {
+          return '<div class="lk-bar' + (i === today ? " is-now" : "") + '"><div class="lk-bar-track"><i style="height:' + Math.max(d[1], 1) + '%"></i></div><span>' + d[0] + "</span></div>";
+        }).join("") + "</div></div></section>";
+    },
+    table: function (s) {
+      var t = copier(s), cols = ["Person", "Project", "Status", "Hours"];
+      var rows = [["Ana Ruiz", "Harbor rebrand", "Submitted", "38.5"], ["Tom Becker", "Ledger API", "Submitted", "41.0"], ["Mei Lin", "Harbor rebrand", "Returned", "29.5"], ["Sam Okafor", "Internal", "Submitted", "36.0"]];
+      return '<section class="lk-sec"><div class="lk-wrap"><div class="lk-sec-head lk-sec-head-row">' + head(s, "h2", "lk-app-h2") + '<a class="lk-link" href="#">' + t("link", "View all →") + "</a></div>" +
+        '<div class="lk-table-wrap"><table class="lk-table"><thead><tr>' + cols.map(function (c, j) {
+          return "<th" + (j === 3 ? ' class="num"' : "") + ">" + t("h" + (j + 1), c) + "</th>";
+        }).join("") + "</tr></thead><tbody>" + rows.map(function (r, i) {
+          return "<tr>" + r.map(function (c, j) {
+            var cell = t("r" + (i + 1) + ".c" + (j + 1), c);
+            return j === 2 ? '<td><span class="lk-dot" aria-hidden="true"></span>' + cell + "</td>" : "<td" + (j === 3 ? ' class="num"' : "") + ">" + cell + "</td>";
+          }).join("") + "</tr>";
+        }).join("") + "</tbody></table></div></div></section>";
+    },
+    items: function (s) {
+      var t = copier(s), defs = [["Harbor rebrand", "Due Friday · 6 open tasks", "62%"], ["Ledger API", "Due 9 Jan · 2 open tasks", "88%"], ["Internal tools", "No due date", "40%"], ["Website refresh", "Starts in January", "0%"]];
+      var count = Math.max(1, Math.min(8, parseInt(val(s, "rows", "3"), 10) || 3)); // copy.rows: how many rows
+      var rows = [];
+      for (var i = 0; i < count; i++) {
+        var d = defs[i] || ["Item " + (i + 1), "Details", ""], key = "i" + (i + 1);
+        rows.push('<li><div><strong>' + t(key + ".title", d[0]) + "</strong><span>" + t(key + ".meta", d[1]) + '</span></div><span class="lk-item-value">' + t(key + ".value", d[2]) + "</span></li>");
+      }
+      return '<section class="lk-sec"><div class="lk-wrap">' + head(s, "h2", "lk-app-h2") + '<ul class="lk-items">' + rows.join("") + "</ul></div></section>";
+    },
+    form: function (s) {
+      var t = copier(s), fields = [["Full name", "Priya Shah"], ["Work email", "priya@northpoint.studio"], ["Time zone", "Europe/London (GMT)"]];
+      var intro = "<div>" + head(s, "h2", "lk-app-h2") + '<p class="lk-sub">' + t("desc", "Shown on timesheets and approval emails.") + "</p></div>";
+      var body = '<div class="lk-form">' + fields.map(function (f, i) {
+        var k = "f" + (i + 1);
+        return '<div class="lk-field"><span class="lk-field-label">' + t(k + ".label", f[0]) + '</span><span class="lk-input">' + t(k + ".value", f[1]) + "</span></div>";
+      }).join("") + '<div class="lk-actions-inline"><a class="lk-btn lk-btn-primary" href="#">' + t("primary", "Save changes") + '</a><a class="lk-btn lk-btn-secondary" href="#">' + t("secondary", "Cancel") + "</a></div></div>";
+      return '<section class="lk-sec lk-form-sec"><div class="lk-wrap' + (s.variant === "two-column" ? " lk-form-two" : "") + '">' + intro + body + "</div></section>";
+    },
+    empty: function (s) {
+      var t = copier(s);
+      return '<section class="lk-sec lk-empty lk-empty-' + esc(s.variant) + '"><div class="lk-wrap">' + head(s, "h2", "lk-app-h2") +
+        '<p class="lk-sub">' + t("body", "Reports you save will appear here.") + "</p>" +
+        '<div class="lk-actions-inline"><a class="lk-btn lk-btn-primary" href="#">' + t("primary", "Create a report") + "</a></div></div></section>";
+    },
+    tabbar: function (s) {
+      var t = copier(s), tabs = ["Home", "Search", "Activity", "Profile"];
+      return '<nav class="lk-tabbar" aria-label="' + esc(s.heading) + '">' + tabs.map(function (l, i) {
+        return '<a href="#"' + (i === 0 ? ' class="is-current" aria-current="page"' : "") + ">" + t("t" + (i + 1), l) + "</a>";
+      }).join("") + "</nav>";
     }
   };
 
@@ -212,10 +284,13 @@
     sel = sel || {};
     var vars = LK.cssVars(st);
     Object.keys(vars).forEach(function (k) { root.style.setProperty(k, vars[k]); });
-    root.innerHTML = st.sections.map(function (s, i) {
+    var blocks = st.sections.map(function (s, i) {
       var html = (R[s.type] || function () { return ""; })(s, st, sel);
       var note = s.notes ? '<p class="lk-preview-note">Note: ' + esc(s.notes) + "</p>" : "";
-      return '<div class="lk-block' + (s.id === sel.sectionId ? " is-selected" : "") + '" data-id="' + esc(s.id) + '">' + tools(s, i, st.sections.length) + html + note + "</div>";
+      return '<div class="lk-block' + (s.type === "sidebar" ? " lk-block-aside" : "") + (s.id === sel.sectionId ? " is-selected" : "") + '" data-id="' + esc(s.id) + '">' + tools(s, i, st.sections.length) + html + note + "</div>";
     }).join("") || '<div class="lk-empty-page">Drag a layout here from “Add to page” to start.</div>';
+    /* App and mobile shells get their own container, so container queries see the app's width. */
+    var shell = st.shell === "app" || st.shell === "mobile" ? st.shell : "site";
+    root.innerHTML = shell === "site" ? blocks : '<div class="lk-shell lk-shell-' + shell + '">' + blocks + "</div>";
   };
 })();

@@ -49,7 +49,23 @@
     faq:      { label: "FAQ",          variants: ["list"],                             heading: "Questions" },
     cta:      { label: "Closing CTA",  variants: ["left", "centered"],                 heading: "Close your books two days sooner" },
     footer:   { label: "Footer",       variants: ["simple", "columns"],                heading: "Footer" },
-    custom:   { label: "Custom section", variants: ["1", "1:1", "2:1", "1:2", "1:1:1", "1:1:1:1"], heading: "Custom section" }
+    custom:   { label: "Custom section", variants: ["1", "1:1", "2:1", "1:2", "1:1:1", "1:1:1:1"], heading: "Custom section" },
+    /* App screens (rules/app-screens.md) */
+    sidebar:  { label: "Sidebar",      variants: ["left"],                             heading: "Tally",            app: true },
+    appbar:   { label: "Page header",  variants: ["title", "compact"],                 heading: "This week",        app: true },
+    chart:    { label: "Chart",        variants: ["bars"],                             heading: "Hours by day",     app: true },
+    table:    { label: "Table",        variants: ["rows"],                             heading: "Recent entries",   app: true },
+    items:    { label: "List rows",    variants: ["rows"],                             heading: "Upcoming",         app: true },
+    form:     { label: "Settings form", variants: ["two-column", "stacked"],           heading: "Profile",          app: true },
+    empty:    { label: "Empty state",  variants: ["left", "centered"],                 heading: "No reports yet",   app: true },
+    tabbar:   { label: "Tab bar",      variants: ["bottom"],                           heading: "Tabs",             app: true }
+  };
+
+  /* What the page is: a marketing site, a signed-in web app, or a phone app. Sets the preview frame. */
+  LK.SHELLS = {
+    site:   { label: "Website",    short: "Site" },
+    app:    { label: "Web app",    short: "Web app" },
+    mobile: { label: "Mobile app", short: "Mobile" }
   };
 
   /* Column layouts for custom sections. The variant string is the column ratio. */
@@ -162,6 +178,7 @@
       maxWidth: 1120,
       lighting: "soft-studio",
       material: "matte",
+      shell: "site",
       sections: ["nav", "hero", "features", "split", "quote", "cta", "footer"].map(LK.makeSection)
     };
   };
@@ -254,6 +271,28 @@
         S("footer", "columns", "Footer", { brand: "Kiln Street", tagline: "Handmade stoneware from Leeds.", "c1.title": "Shop", "c1.l1": "Plates", "c1.l2": "Bowls", "c1.l3": "Mugs", "c1.l4": "Seconds", "c2.title": "About", "c2.l1": "Workshop", "c2.l2": "Stockists", "c2.l3": "Wholesale", "c3.title": "Help", "c3.l1": "Shipping", "c3.l2": "Returns", "c3.l3": "Contact" })
       ]
     },
+    dashboard: {
+      label: "Web app dashboard", blurb: "Signed-in product screen: sidebar, key numbers, a chart and a table.", shell: "app",
+      name: "Tally app", preset: "product", pairing: "intertight-inter", density: "compact", radius: 6, columns: 4,
+      sections: [
+        S("sidebar", "left", "Tally", { n1: "Overview", n2: "Timesheets", n3: "Approvals", n4: "Projects", n5: "Reports", n6: "Settings", user: "Priya Shah", org: "Northpoint Studio" }),
+        S("appbar", "title", "This week", { sub: "14–20 December · 12 people", secondary: "Export", primary: "New entry" }),
+        S("stats", "row", "Week at a glance", { "s1.value": "142 h", "s1.label": "Logged so far", "s2.value": "86%", "s2.label": "Billable", "s3.value": "3", "s3.label": "Timesheets to approve", "s4.value": "11 h", "s4.label": "Unlogged gaps" }),
+        S("chart", "bars", "Hours by day", { sub: "Today is highlighted. Weekends are usually empty." }),
+        S("table", "rows", "Waiting for your approval", { link: "Open approvals →" })
+      ]
+    },
+    mobile: {
+      label: "Mobile app", blurb: "Phone app: top bar, lists, an empty state and bottom tabs.", shell: "mobile",
+      name: "Juniper app", preset: "earth", pairing: "fraunces-sourcesans", density: "comfortable", radius: 2, columns: 2,
+      sections: [
+        S("appbar", "compact", "Tonight", { action: "Change date" }),
+        S("items", "rows", "Tables available", { rows: "4", "i1.title": "6:00 pm · Bar seats", "i1.meta": "Up to 2 guests", "i1.value": "Book", "i2.title": "7:30 pm · Window table", "i2.meta": "Up to 4 guests", "i2.value": "Book", "i3.title": "8:15 pm · Terrace", "i3.meta": "Up to 6 guests, heated", "i3.value": "Book", "i4.title": "9:00 pm · Bar seats", "i4.meta": "Up to 2 guests", "i4.value": "Book" }),
+        S("items", "rows", "Your bookings", { rows: "2", "i1.title": "Saturday · 7:00 pm", "i1.meta": "Table for 4 · Birthday", "i1.value": "Confirmed", "i2.title": "Thursday 9 Jan · 6:30 pm", "i2.meta": "Private room · 12 guests", "i2.value": "Deposit due" }),
+        S("empty", "left", "No past visits yet", { body: "Your visits and receipts will show up here after your first dinner.", primary: "See this week's menu" }),
+        S("tabbar", "bottom", "Tabs", { t1: "Book", t2: "Menu", t3: "Visits", t4: "Profile" })
+      ]
+    },
     portfolio: {
       label: "Personal portfolio", blurb: "Freelancer or job seeker: projects, process, contact.",
       name: "Mara Lindqvist", preset: "charcoal", pairing: "system", density: "comfortable", radius: 4, columns: 2,
@@ -275,7 +314,7 @@
     if (key === "blank") { st.sections = []; return st; }
     if (!t) return st;
     st.name = t.name; st.preset = t.preset; st.colors = Object.assign({}, LK.PRESETS[t.preset].colors); st.lighting = LK.PRESETS[t.preset].lighting;
-    st.pairing = t.pairing; st.density = t.density; st.radius = t.radius; st.columns = t.columns;
+    st.pairing = t.pairing; st.density = t.density; st.radius = t.radius; st.columns = t.columns; st.shell = t.shell || "site";
     st.sections = t.sections.map(function (x) {
       var sec = LK.makeSection(x.type);
       sec.variant = x.variant; sec.heading = x.heading;

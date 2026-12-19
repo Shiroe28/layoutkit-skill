@@ -1,0 +1,17 @@
+{
+  "name": "layoutkit-promo",
+  "private": true,
+  "scripts": {
+    "preview": "remotion studio",
+    "render": "remotion render Layoutkit out/layoutkit.mp4 --crf=17 --image-format=png"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.1",
+    "@remotion/cli": "4.0.550",
+    "@remotion/media": "4.0.550",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550"
+  }
+}

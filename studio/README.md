@@ -16,9 +16,10 @@ The font pairings load from Google Fonts when you're online. The **System UI** p
 
 | Area | Controls |
 | --- | --- |
-| Canvas | The preview renders at the real page width (1280 / 768 / 375px) and scales to fit. Zoom with the toolbar, **Ctrl + scroll** or pinch. **Fit width** and **Fit page** zoom out to show everything. Pan with **Space + drag**, middle-drag, or by dragging the empty canvas. |
+| Templates | The first visit opens **Templates**: SaaS product, agency or studio, restaurant or café, professional services, online shop, personal portfolio, or a blank page. Each sets the palette, fonts, spacing, sections and copy for that kind of business. Open it again from the top bar; Undo brings back the page you had. |
+| Canvas | The preview renders at the real page width (1280 / 768 / 375px) and scales to fit. Zoom with the toolbar, **Ctrl + scroll** or pinch. **Fit width** and **Fit page** zoom out to show everything. **Focus** hides both side panels so the page gets the whole window. Pan with **Space + drag**, middle-drag, or by dragging the empty canvas. |
 | Add to page | Drag a **layout** (1, 1:1, 2:1, 1:2, 1:1:1, 1:1:1:1) between sections to create a custom section. Drag an **element** (heading, text, button, image, list, divider) into a column, or between sections to wrap it in a new one. Clicking a chip adds it after the current selection instead. |
-| Editing on the page | Hover a section and drag its handle to move it, or use its ↑ ↓ Copy × buttons. Drag elements within and between columns. **Double-click** any heading, text, button label, image caption or list item to edit it in place (Enter saves, Escape cancels). Everything snaps to the layout, so the page stays responsive. |
+| Editing on the page | Hover a section and drag its handle to move it, or use its ↑ ↓ Copy × buttons. Drag elements within and between columns. **Double-click** any text on the page to edit it in place: headings, body copy, button labels, nav and footer links, quotes, prices, FAQ answers, captions (Enter saves, Escape cancels; clearing a field restores the sample text). Everything snaps to the layout, so the page stays responsive. |
 | Sections list | The same sections as a list. Drag to reorder (or use ↑/↓, or Alt+↑/↓ on a focused item), add template sections, remove them. |
 | Inspector | Selecting a section shows its heading (or name), variant or layout, and notes for the agent. Selecting an element shows its fields, such as heading level, button style, image ratio or list items. |
 | Preset | Editorial, Swiss, Product, Earth or Charcoal. Editing any swatch switches to a custom palette. |
@@ -41,6 +42,7 @@ Your current layout autosaves, so a reload keeps your work. **Reset** restores t
 | Escape | Select the parent section, then clear the selection |
 | Ctrl + / Ctrl − / Ctrl 0 | Zoom in / out / 100% |
 | Shift+1 / Shift+2 | Fit page / fit width |
+| `\` | Focus: hide or show the side panels |
 | Space + drag | Pan |
 
 Use Cmd instead of Ctrl on macOS.

@@ -49,6 +49,7 @@
       if (typeof x.heading === "string") sec.heading = x.heading.slice(0, 200);
       if (typeof x.notes === "string") sec.notes = x.notes.slice(0, 1000);
       if (x.type === "custom") sec.columns = LK.sanitizeColumns(x.columns, sec.variant);
+      else if (LK.sanitizeCopy(x.copy)) sec.copy = LK.sanitizeCopy(x.copy);
       out.sections.push(sec);
     });
     return out;
@@ -218,7 +219,7 @@
       return '<li class="section-item' + (s.id === sel.sectionId ? " is-selected" : "") + '" draggable="true" data-id="' + esc(s.id) + '">' +
         '<span class="grip" aria-hidden="true">⋮⋮</span>' +
         '<button class="section-select" data-act="select" aria-pressed="' + (s.id === sel.sectionId) + '" title="Alt+↑/↓ to move">' +
-        "<strong>" + label + "</strong><small>" + esc(sectionSummary(s)) + "</small></button>" +
+        "<strong>" + label + '</strong><small title="' + esc(sectionSummary(s)) + '">' + esc(sectionSummary(s)) + "</small></button>" +
         '<button class="icon-btn" data-act="up" aria-label="Move ' + label + ' up"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
         '<button class="icon-btn" data-act="down" aria-label="Move ' + label + ' down"' + (last ? " disabled" : "") + ">↓</button>" +
         '<button class="icon-btn" data-act="remove" aria-label="Remove ' + label + '">×</button></li>';
@@ -363,7 +364,7 @@
   function startEdit(el) {
     if (editing) finishEdit(true);
     var blockEl = el.closest(".lk-blk"), sectionEl = el.closest(".lk-block");
-    editing = { el: el, original: el.textContent, field: el.dataset.edit, sectionId: sectionEl.dataset.id, blockId: blockEl ? blockEl.dataset.bid : null, i: Number(el.dataset.i) };
+    editing = { el: el, original: el.textContent, field: el.dataset.edit, key: el.dataset.key, sectionId: sectionEl.dataset.id, blockId: blockEl ? blockEl.dataset.bid : null, i: Number(el.dataset.i) };
     sel = { sectionId: editing.sectionId, blockId: editing.blockId };
     el.contentEditable = "plaintext-only";
     if (el.contentEditable !== "plaintext-only") el.contentEditable = "true"; // older Firefox
@@ -378,13 +379,15 @@
     el.addEventListener("blur", onEditBlur);
   }
   function applyEditText(e, text) {
-    if (e.field === "heading") { var s = findSection(e.sectionId); if (s) s.heading = text; return; }
+    var s = findSection(e.sectionId);
+    if (e.field === "heading") { if (s) s.heading = text; return; }
+    if (e.field === "copy") { if (s) { s.copy = s.copy || {}; s.copy[e.key] = text; } return; }
     var f = findBlock(e.blockId); if (!f) return;
     if (e.field === "block") f.block.text = text;
     else if (e.field === "caption") f.block.caption = text;
     else if (e.field === "item") f.block.items[e.i] = text;
   }
-  function editKey(e) { return "edit:" + (e.blockId || e.sectionId) + ":" + e.field + ":" + (e.i || 0); }
+  function editKey(e) { return "edit:" + (e.blockId || e.sectionId) + ":" + e.field + ":" + (e.key || e.i || 0); }
   function onEditInput() {
     applyEditText(editing, editing.el.textContent.replace(/\s*\n\s*/g, " "));
     store(STATE_KEY, state);
@@ -403,6 +406,10 @@
     e.el.removeEventListener("blur", onEditBlur);
     e.el.removeAttribute("contenteditable");
     if (!keep) applyEditText(e, e.original);
+    if (keep && e.field === "copy") { // an emptied field goes back to the sample text
+      var cs = findSection(e.sectionId);
+      if (cs && cs.copy && !String(cs.copy[e.key] || "").trim()) { delete cs.copy[e.key]; if (!Object.keys(cs.copy).length) delete cs.copy; }
+    }
     if (keep && e.field === "item") {
       var f = findBlock(e.blockId);
       if (f && !f.block.items[e.i].trim() && f.block.items.length > 1) f.block.items.splice(e.i, 1);
@@ -604,6 +611,39 @@
   $("lighting").addEventListener("change", function (e) { state.lighting = e.target.value; commit(); });
   $("material").addEventListener("change", function (e) { state.material = e.target.value; commit(); });
 
+  /* ================================================================ templates */
+  var TEMPLATES_SEEN_KEY = "layoutkit:templates-seen";
+  function renderTemplates() {
+    var keys = Object.keys(LK.TEMPLATES).concat("blank");
+    $("template-grid").innerHTML = keys.map(function (k) {
+      var t = LK.TEMPLATES[k] || { label: "Blank page", blurb: "No sections. Build it yourself from Add to page.", preset: state.preset, sections: [] };
+      var c = LK.PRESETS[t.preset] ? LK.PRESETS[t.preset].colors : state.colors;
+      var meta = k === "blank" ? "Keeps your current style" : LK.PRESETS[t.preset].label + " · " + LK.PAIRINGS[t.pairing].label + " · " + t.sections.length + " sections";
+      return '<button type="button" class="tpl-opt" data-t="' + k + '"><strong><span class="preset-chip" aria-hidden="true"><i style="background:' + c.bg + '"></i><i style="background:' + c.text + '"></i><i style="background:' + c.accent + '"></i></span>' +
+        esc(t.label) + "</strong><span>" + esc(t.blurb) + "</span><small>" + esc(meta) + "</small></button>";
+    }).join("");
+  }
+  function openTemplates() { renderTemplates(); $("templates").showModal(); }
+  $("open-templates").addEventListener("click", openTemplates);
+  $("templates-close").addEventListener("click", function () { $("templates").close(); });
+  $("templates").addEventListener("close", function () { store(TEMPLATES_SEEN_KEY, true); });
+  $("template-grid").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-t]"); if (!b) return;
+    var k = b.dataset.t, next = LK.fromTemplate(k);
+    if (k === "blank") { next = JSON.parse(JSON.stringify(state)); next.sections = []; }
+    state = next; sel = { sectionId: null, blockId: null };
+    commit(); $("templates").close();
+    if (canvas) canvas.fitWidth();
+    toast((LK.TEMPLATES[k] ? LK.TEMPLATES[k].label : "Blank page") + " applied. Double-click any text to edit it.");
+  });
+
+  /* ================================================================ focus mode */
+  function toggleFocus() {
+    var on = document.querySelector(".shell").classList.toggle("is-focus");
+    $("focus-canvas").setAttribute("aria-pressed", String(on));
+  }
+  $("focus-canvas").addEventListener("click", toggleFocus);
+
   $("reset").addEventListener("click", function () {
     if (!confirm("Reset to the default layout? Saved presets are kept, and you can undo this.")) return;
     state = LK.defaultState(); sel = { sectionId: null, blockId: null }; commit(); toast("Reset to default");
@@ -616,7 +656,7 @@
   $("redo").addEventListener("click", redo);
 
   window.addEventListener("keydown", function (e) {
-    if ($("output").open || isTyping(document.activeElement)) return; // fields keep their native undo
+    if ($("output").open || $("templates").open || isTyping(document.activeElement)) return; // fields keep their native undo
     var mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (mod && k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
     else if ((mod && k === "z" && e.shiftKey) || (mod && k === "y")) { e.preventDefault(); redo(); }
@@ -626,6 +666,7 @@
     else if (mod && k === "0") { e.preventDefault(); canvas.set(1); }
     else if (e.shiftKey && e.code === "Digit1") { e.preventDefault(); canvas.fitPage(); }
     else if (e.shiftKey && e.code === "Digit2") { e.preventDefault(); canvas.fitWidth(); }
+    else if (e.key === "\\" && !mod) { e.preventDefault(); toggleFocus(); }
     else if ((e.key === "Delete" || e.key === "Backspace") && (sel.blockId || sel.sectionId)) { e.preventDefault(); deleteSelected(); }
     else if (e.key === "Escape" && (sel.blockId || sel.sectionId)) select(sel.blockId ? sel.sectionId : null, null);
     else if (e.key === "Enter" && sel.blockId && !mod && document.activeElement === document.body) {
@@ -714,4 +755,5 @@
   renderPalette();
   render({});
   canvas.fitWidth();
+  if (!load(STATE_KEY) && !load(TEMPLATES_SEEN_KEY)) openTemplates(); // first visit: pick a starting point
 })();

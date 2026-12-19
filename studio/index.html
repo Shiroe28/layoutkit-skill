@@ -22,6 +22,7 @@
       <button class="btn btn-ghost" id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button>
       <button class="btn btn-ghost" id="redo" title="Redo (Ctrl+Shift+Z)" disabled>Redo</button>
       <span class="bar-sep" aria-hidden="true"></span>
+      <button class="btn btn-ghost" id="open-templates">Templates</button>
       <button class="btn btn-ghost" id="reset">Reset</button>
       <button class="btn" id="open-design">Export design.md</button>
       <button class="btn btn-primary" id="copy-prompt">Copy Master Prompt</button>
@@ -89,6 +90,7 @@
           <button class="icon-btn" id="zoom-in" aria-label="Zoom in" title="Zoom in (Ctrl +)">+</button>
           <button class="btn btn-ghost btn-sm" id="zoom-fit-width" aria-pressed="true" title="Fit width (Shift 2)">Fit width</button>
           <button class="btn btn-ghost btn-sm" id="zoom-fit-page" aria-pressed="false" title="Fit whole page (Shift 1)">Fit page</button>
+          <button class="btn btn-ghost btn-sm" id="focus-canvas" aria-pressed="false" title="Hide the side panels (\)">Focus</button>
         </div>
         <span class="hint stage-meta" id="stage-meta"></span>
       </div>
@@ -161,6 +163,15 @@
       <button class="btn" id="output-download">Download</button>
       <button class="btn btn-primary" id="output-copy">Copy</button>
     </div>
+  </dialog>
+
+  <dialog id="templates" aria-labelledby="templates-title">
+    <div class="dlg-head">
+      <h2 id="templates-title">Start from a template</h2>
+      <button class="btn btn-ghost" id="templates-close">Close</button>
+    </div>
+    <p class="hint dlg-intro">Pick the closest business type. Every text, color and section stays editable, and Undo brings back your current page.</p>
+    <div class="tpl-grid" id="template-grid"></div>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>

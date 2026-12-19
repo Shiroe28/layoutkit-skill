@@ -51,7 +51,7 @@ The JSON block between the `layoutkit:tokens` markers is the **machine-readable 
   "radius": 4,
   "grid": { "columns": 3, "maxWidth": 1120, "gutter": 24 },
   "sections": [
-    { "type": "hero", "variant": "left", "heading": "string", "notes": "string" },
+    { "type": "hero", "variant": "left", "heading": "string", "notes": "string", "copy": { "lead": "string", "primary": "string" } },
     {
       "type": "custom", "variant": "2:1", "heading": "string", "notes": "string",
       "columns": [
@@ -107,7 +107,7 @@ Build custom sections exactly as listed: same ratio, same elements, same order. 
 
 1. Parse the JSON block. Map tokens to CSS custom properties (`--lk-bg`, `--lk-surface`, `--lk-text`, `--lk-muted`, `--lk-border`, `--lk-accent`, `--lk-accent-text`, `--lk-radius`, `--lk-unit`, `--lk-section`, `--lk-max`, `--lk-gutter`, `--lk-cols`) or into the Tailwind theme.
 2. Load the two font families listed in `font`.
-3. Build `sections` **in order**. Use the `heading` as the section's heading copy and treat `notes` as instructions from the person. For `custom` sections, build the `columns` and their elements exactly as listed instead. Don't add sections that aren't listed. If a section needs content you don't have, use a marked placeholder.
+3. Build `sections` **in order**. Use the `heading` as the section's heading copy and treat `notes` as instructions from the person. `copy` (optional) holds the person's own text for the rest of the section, keyed by slot (`lead`, `primary`, `f1.title`, `q1`, `link1`, …): use it verbatim. For `custom` sections, build the `columns` and their elements exactly as listed instead. Don't add sections that aren't listed. If a section needs content you don't have, use a marked placeholder.
 4. Follow every bullet under `## Constraints`.
 5. Don't touch `render` unless you're asked for 3D assets (see `blender-lane.md`).
 

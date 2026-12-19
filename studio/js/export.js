@@ -43,6 +43,7 @@
       sections: st.sections.map(function (s) {
         var o = { type: s.type, variant: s.variant, heading: s.heading };
         if (s.type === "custom") o.columns = (s.columns || [[]]).map(function (col) { return col.map(blockToken); });
+        else if (s.copy && Object.keys(s.copy).length) o.copy = Object.assign({}, s.copy);
         if (s.notes) o.notes = s.notes;
         return o;
       }),
@@ -100,6 +101,7 @@
         });
       } else {
         L.push((i + 1) + ". **" + LK.SECTIONS[s.type].label + "** (`" + s.type + "`, variant `" + s.variant + "`): " + s.heading);
+        if (s.copy) L.push("   - Copy: " + Object.keys(s.copy).map(function (k) { return "`" + k + "` “" + s.copy[k] + "”"; }).join(" · "));
       }
       if (s.notes) L.push("   - Notes: " + s.notes);
     });
@@ -121,7 +123,7 @@
       "1. If the layoutkit skill is available (SKILL.md and rules/), follow it. If it isn't, the Constraints section of design.md carries the essential rules.",
       "2. Save the design.md below at the project root if it isn't there already. It is the source of truth: the JSON block between the layoutkit:tokens markers wins over everything else.",
       "3. Use the project's existing stack. If there is none, use semantic HTML and one CSS file. Map the tokens to CSS custom properties (--lk-bg, --lk-surface, --lk-text, --lk-muted, --lk-border, --lk-accent, --lk-accent-text, --lk-radius, --lk-unit, --lk-section, --lk-max, --lk-gutter, --lk-cols) or to the Tailwind theme.",
-      "4. Build the sections in the listed order, using each heading as written and following each section's notes. Don't add sections. For `custom` sections, build the listed columns and elements exactly, in order.",
+      "4. Build the sections in the listed order, using each heading and every `copy` text as written and following each section's notes. Don't add sections. For `custom` sections, build the listed columns and elements exactly, in order.",
       "5. Make it responsive (375px, 768px, 1280px) and accessible: visible focus styles, 44px tap targets, real labels.",
       "6. Before you finish, check the result against every Constraint, and run `node scripts/slop-check.mjs <changed files>` if the skill is installed. Report anything you couldn't follow.",
       "",
@@ -157,6 +159,7 @@
       if (typeof s.heading === "string") sec.heading = s.heading;
       if (typeof s.notes === "string") sec.notes = s.notes;
       if (s.type === "custom") sec.columns = LK.sanitizeColumns(s.columns, sec.variant);
+      else if (LK.sanitizeCopy(s.copy)) sec.copy = LK.sanitizeCopy(s.copy);
       return sec;
     });
     return st;

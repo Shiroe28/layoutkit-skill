@@ -73,7 +73,7 @@ input[type="range"] { width: 100%; accent-color: var(--text); }
 .grip { color: #B0B0AA; font-size: 12px; letter-spacing: -2px; user-select: none; width: 12px; }
 .section-select { flex: 1; min-width: 0; overflow: hidden; text-align: left; border: 0; background: transparent; padding: 4px 2px; cursor: pointer; }
 .section-select strong { display: block; font-weight: 500; }
-.section-select small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.section-select small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--muted); font-size: 12px; line-height: 1.35; overflow: hidden; overflow-wrap: anywhere; }
 
 /* Presets */
 .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -138,6 +138,16 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 dialog { border: 1px solid var(--line); border-radius: var(--r); padding: 0; width: min(880px, calc(100vw - 32px)); max-height: calc(100vh - 64px); box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); color: var(--text); }
 dialog[open] { display: flex; flex-direction: column; }
 dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+.dlg-intro { margin: 0; padding: 12px 16px 0; }
+.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; padding: 12px 16px 16px; overflow: auto; }
+.tpl-opt { display: grid; gap: 4px; align-content: start; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--panel); cursor: pointer; text-align: left; }
+.tpl-opt:hover { border-color: var(--text); }
+.tpl-opt strong { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.tpl-opt small { color: var(--muted); font-size: 12px; }
+
+/* Focus: canvas only */
+.shell.is-focus { grid-template-columns: minmax(0, 1fr); }
+.shell.is-focus > .panel { display: none; }
 .dlg-head, .dlg-foot { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
 .dlg-head { border-bottom: 1px solid var(--line); }
 .dlg-head h2 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; }

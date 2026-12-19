@@ -732,7 +732,7 @@ function Result() {
     </AbsoluteFill>
   );
 }
-// Websites and apps: three real studio templates land on the score's three key notes.
+// Studio captures use the same viewport sizes as the template previews.
 function Chrome({ children, w }: { children: React.ReactNode; w: number }) {
   return (
     <div
@@ -755,50 +755,77 @@ function Chrome({ children, w }: { children: React.ReactNode; w: number }) {
 }
 function Apps() {
   const f = useCurrentFrame();
-  const cards = [
-    { land: 15, x: 85, y: 520, from: [-420, 380, -34] },
-    { land: 24, x: 829, y: 470, from: [0, 640, 0] },
-    { land: 33, x: 1135, y: 520, from: [420, 380, 34] },
-  ];
-  const style = (i: number): React.CSSProperties => {
-    const c = cards[i],
-      k = move(f, c.land - 15, c.land),
-      bob = Math.sin((f + i * 23) / 17) * 7 * move(f, c.land, c.land + 12);
-    return {
-      ...at(c.x, c.y),
-      opacity: move(f, c.land - 15, c.land - 9),
-      transformOrigin: "50% 100%",
-      transform:
-        "perspective(2000px) translate3d(" + c.from[0] * (1 - k) + "px," + (c.from[1] * (1 - k) + bob) + "px," + -300 * (1 - k) + "px) rotateY(" + c.from[2] * (1 - k) + "deg) rotateX(" + 24 * (1 - k) + "deg) scale(" + (1 + 0.035 * Math.sin(Math.PI * move(f, c.land - 2, c.land + 6))) + ")",
-    };
-  };
+  const swap = move(f, 43, 65, 0, 1, true);
+  const enter = move(f, 4, 27);
   return (
-    <AbsoluteFill style={{ color: paper, background: "radial-gradient(1400px 700px at 70% 100%, #3a2a22 0%, " + ink + " 70%)" }}>
-      <Head label="New   /   Apps" />
-      <div style={{ ...at(100, 150), ...title(104) }}>
-        <Rise>Not just landing pages.</Rise>
-        <Rise delay={4}>
-          <i style={{ color: "#ff916a" }}>Design the app, too.</i>
-        </Rise>
+    <AbsoluteFill style={{ backgroundColor: ink, color: paper }}>
+      <Head label="App templates" />
+      <div style={{ ...at(100, 155), ...title(105) }}>
+        <Rise>Websites, dashboards</Rise>
+        <Rise delay={4}><i style={{ color: "#ff916a" }}>and mobile apps.</i></Rise>
       </div>
-      <div style={{ ...at(1135, 214), width: 690, fontSize: 40, lineHeight: 1.25, letterSpacing: -1.2, color: "#ded7c9" }}>
-        <Rise delay={40}>Website, web app and mobile. Same colors, fonts and spacing.</Rise>
+      {["app-site.png", "app-dashboard.png"].map((src, i) => (
+        <div key={src} style={{
+          ...at(100, 407),
+          opacity: i ? swap : 1 - swap,
+          transform: `perspective(1800px) translateX(${i ? (1 - swap) * 290 : -swap * 290}px) translateY(${(1 - enter) * 380}px) rotateY(${i ? 20 * (1 - swap) : -20 * swap}deg)`,
+        }}>
+          <Chrome w={928}>
+            <Img src={staticFile(src)} style={{ width: "100%", display: "block" }} />
+          </Chrome>
+        </div>
+      ))}
+      <div style={{
+        ...at(1230, 143),
+        transform: `perspective(1700px) translateY(${(1 - enter) * 930}px) rotateY(${(1 - enter) * -36}deg) scale(${move(f, 25, 119, 1, 1.035)})`,
+        width: 424, padding: 12, borderRadius: 52, backgroundColor: "#0e0e0d",
+        boxShadow: "0 30px 65px #0009, 0 0 0 3px #80796b",
+      }}>
+        <Img src={staticFile("app-mobile.png")} style={{ width: 400, display: "block", borderRadius: 40 }} />
       </div>
-      <div style={style(0)}>
-        <Chrome w={700}>
-          <Img src={staticFile("app-site.png")} style={{ width: 700, display: "block" }} />
-        </Chrome>
+    </AbsoluteFill>
+  );
+}
+
+// Snapshot of node scripts/token-budget.mjs. The test prompt is separate from the skill.
+const estimates = [
+  ["Small UI fix", 1884],
+  ["Landing page", 4406],
+  ["App or dashboard", 4436],
+  ["All rules loaded", 8604],
+] as const;
+function Budget() {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ backgroundColor: paper }}>
+      <Head label="Estimated input tokens" />
+      <div style={{ ...at(100, 180), ...title(110) }}>
+        <Rise>The skill loads rules <i style={{ color: red }}>as needed.</i></Rise>
       </div>
-      <div style={style(2)}>
-        <Chrome w={700}>
-          <Img src={staticFile("app-dashboard.png")} style={{ width: 700, display: "block" }} />
-        </Chrome>
-      </div>
-      <div style={{ ...style(1), zIndex: 2 }}>
-        <div style={{ width: 262, padding: 11, borderRadius: 34, backgroundColor: "#121110", boxShadow: "0 50px 100px #000b, 0 0 0 2px #3b3833" }}>
-          <div style={{ borderRadius: 22, overflow: "hidden", height: 520 }}>
-            <Img src={staticFile("app-mobile.png")} style={{ width: 240, display: "block" }} />
+      <div style={{ ...at(105, 354), width: 1710 }}>
+        {estimates.map(([label, tokens], i) => (
+          <div key={label} style={{
+            height: 117, display: "flex", alignItems: "center", gap: 36,
+            fontSize: 46, letterSpacing: -1.4, borderTop: "2px solid #d6cdbd",
+            opacity: move(f, 7 + i * 6, 17 + i * 6),
+          }}>
+            <div style={{ width: 454 }}>{label}</div>
+            <div style={{
+              width: 940 * tokens / estimates[3][1], height: 44,
+              backgroundColor: i === 3 ? "#aaa192" : i === 0 ? red : ink,
+              transformOrigin: "left",
+              transform: `scaleX(${move(f, 12 + i * 6, 36 + i * 6)})`,
+            }} />
+            <div style={{ marginLeft: "auto", fontVariantNumeric: "tabular-nums", fontSize: 58, fontWeight: 580 }}>
+              {tokens.toLocaleString("en-US")}
+            </div>
           </div>
+        ))}
+        <div style={{ borderTop: "2px solid #d6cdbd", paddingTop: 32, fontSize: 42, letterSpacing: -1 }}>
+          <Rise delay={35}>Juniper test prompt alone <b style={{ color: red }}>&asymp; 2,265 tokens</b></Rise>
+        </div>
+        <div style={{ fontSize: 31, marginTop: 15, color: "#665d50" }}>
+          Skill and rule files estimated at four characters per token. Output excluded.
         </div>
       </div>
     </AbsoluteFill>
@@ -912,12 +939,15 @@ function Film() {
         <Sequence name="Test result" from={640} durationInFrames={5 * fps}>
           <Result />
         </Sequence>
-        <Sequence name="Websites and apps" from={760} durationInFrames={140}>
+        <Sequence name="Websites and apps" from={760} durationInFrames={120}>
           <Apps />
+        </Sequence>
+        <Sequence name="Token estimates" from={880} durationInFrames={140}>
+          <Budget />
         </Sequence>
         <Sequence
           name="Quick start"
-          from={37.5 * fps}
+          from={42.5 * fps}
           durationInFrames={7.5 * fps}
         >
           <Close />
@@ -943,6 +973,9 @@ function Film() {
         >
           <Plates color={ink} vertical />
         </Sequence>
+        <Sequence name="Into token estimates" from={870} durationInFrames={23}>
+          <Plates color={paper} />
+        </Sequence>
       </Track>
       <Audio src={staticFile("score.wav")} />
     </AbsoluteFill>
@@ -955,6 +988,6 @@ export const MyComposition = () => (
     width={1920}
     height={1080}
     fps={24}
-    durationInFrames={1080}
+    durationInFrames={1200}
   />
 );

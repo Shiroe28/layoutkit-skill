@@ -1,10 +1,10 @@
-"""Generate the original 45-second stereo score. Run with Python and NumPy."""
+"""Generate the original 50-second stereo score. Run with Python and NumPy."""
 import wave
 import numpy as np
 
 RATE = 48000
 BEAT = 60 / 144  # Ten video frames per beat at 24 fps.
-SIZE = 45 * RATE
+SIZE = 50 * RATE
 TAU = np.pi * 2
 rng = np.random.default_rng(3663)
 music = np.zeros((SIZE, 2))
@@ -136,8 +136,10 @@ def click(when, loudness, pan):
 # Dmaj9, Amaj9, F#m9 and E6/9. Leave the fly-through clear for the logo motif.
 changes = [(38,[54,57,61,64]), (33,[52,56,59,61]),
            (30,[52,56,57,61]), (40,[52,56,59,66])]
-for bar in range(27):
-    at = bar*4
+# Three extra bars for the app showcase. Resume the original progression at the chart.
+for measure in range(30):
+    at = measure*4
+    bar = measure if measure < 22 else measure-3
     root, chord = changes[(bar+1)%4]
     if bar == 26:
         root, chord = 33, [52,57,59,61,64]
@@ -168,17 +170,17 @@ for bar in range(27):
                 hat((at+j*.5)*BEAT,.46,.059,-.39)
 
 # A recognisable four-note phrase, with space between answers.
-for at in [7,20,36,64,80,94]:
+for at in [7,20,36,64,80,106]:
     for offset, note, length in [(0,76,.83),(.75,73,.68),(1.5,69,.95),(2.5,71,1.27)]:
         hook(at+offset,note,length,.86 if at!=80 else .56)
-for at in [24,40,68,98]:
+for at in [24,40,68,110]:
     for offset,note in [(0,73),(1,69),(1.75,66),(3,64),(3.75,69),(4.5,68),(6,66)]:
         keys(at+offset,note,1.65,1.17,.3*sine(offset*.14))
 
 # Resolve the opening phrase on A as the download address holds.
 for offset, note, beats in [(0,76,.86), (.63,73,.84), (1.22,69,2.72)]:
-    hook(104+offset,note,beats,.94)
-    keys(104+offset,note+12,1.46,.36,-.3)
+    hook(116+offset,note,beats,.94)
+    keys(116+offset,note+12,1.46,.36,-.3)
 
 sweep(1.48,1.12,.85)
 impact(1.48,1.09)
@@ -186,7 +188,7 @@ for i in range(17):
     click(1.51+rng.uniform(0,.72), rng.uniform(.23,.91),rng.uniform(-.88,.88))
 sweep(2.86,.73,1.03)
 impact(2.90,.7)
-for n in [20,28,52,64,76,90]:
+for n in [20,28,52,64,76,88,102]:
     sweep(n*BEAT,.63,.84 if n in (20,64,90) else .49)
     sweep(n*BEAT,.33,.38,False)
 for n in [20,64]:
@@ -199,11 +201,11 @@ for frame in (298,435,439,565):
 for frame in [*range(130,154,3),*range(460,482,2)]:
     click(frame/24+rng.uniform(-.009,.009),rng.uniform(.32,.65),rng.uniform(-.3,.3))
 for i in range(3):
-    keys((775+i*9)/10, [61,64,69][i],1.28,.86,-.3+i*.3)
-sweep(39.11,1.28,.91)
-impact(39.11,.89)
+    keys((895+i*9)/10, [61,64,69][i],1.28,.86,-.3+i*.3)
+sweep(44.11,1.28,.91)
+impact(44.11,.89)
 for i in range(3):
-    click((950+13*i)/24,.88,0)
+    click((1070+13*i)/24,.88,0)
 
 # Stereo dotted-eighth echo and a diffuse room tail, on melodic instruments only.
 room = np.zeros_like(music)
@@ -219,9 +221,9 @@ for side in range(2):
     room[:,side] += wet[:SIZE]*.22
 
 track = (music+room)*duck[:,None]+sub*duck[:,None]**1.48+drums+fx
-track *= np.interp(np.arange(SIZE)/RATE,[0,.015,43.8,44.55,44.98],[0,1,1,.63,0])[:,None]
+track *= np.interp(np.arange(SIZE)/RATE,[0,.015,48.8,49.55,49.98],[0,1,1,.63,0])[:,None]
 # Leave headroom for AAC encoding and pull back under the two prompt scenes.
-level = np.interp(np.arange(SIZE)/RATE, [0, 3, 5, 7.6, 8.33, 21.6, 22, 26, 26.66, 37.1, 37.5, 39, 41.6, 45],
+level = np.interp(np.arange(SIZE)/RATE, [0, 3, 5, 7.6, 8.33, 21.6, 22, 26, 26.66, 42.1, 42.5, 44, 46.6, 50],
                   [.83, .99, .73, .77, 1, .98, .75, .78, 1, .96, .68, .93, 1, .86])
 track = np.tanh(track*.91) * level[:,None]
 track *= .76/np.max(np.abs(track))

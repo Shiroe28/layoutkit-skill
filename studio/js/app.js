@@ -611,6 +611,32 @@
   $("lighting").addEventListener("change", function (e) { state.lighting = e.target.value; commit(); });
   $("material").addEventListener("change", function (e) { state.material = e.target.value; commit(); });
 
+  /* ================================================================ templates */
+  var TEMPLATES_SEEN_KEY = "layoutkit:templates-seen";
+  function renderTemplates() {
+    var keys = Object.keys(LK.TEMPLATES).concat("blank");
+    $("template-grid").innerHTML = keys.map(function (k) {
+      var t = LK.TEMPLATES[k] || { label: "Blank page", blurb: "No sections. Build it yourself from Add to page.", preset: state.preset, sections: [] };
+      var c = LK.PRESETS[t.preset] ? LK.PRESETS[t.preset].colors : state.colors;
+      var meta = k === "blank" ? "Keeps your current style" : LK.PRESETS[t.preset].label + " · " + LK.PAIRINGS[t.pairing].label + " · " + t.sections.length + " sections";
+      return '<button type="button" class="tpl-opt" data-t="' + k + '"><strong><span class="preset-chip" aria-hidden="true"><i style="background:' + c.bg + '"></i><i style="background:' + c.text + '"></i><i style="background:' + c.accent + '"></i></span>' +
+        esc(t.label) + "</strong><span>" + esc(t.blurb) + "</span><small>" + esc(meta) + "</small></button>";
+    }).join("");
+  }
+  function openTemplates() { renderTemplates(); $("templates").showModal(); }
+  $("open-templates").addEventListener("click", openTemplates);
+  $("templates-close").addEventListener("click", function () { $("templates").close(); });
+  $("templates").addEventListener("close", function () { store(TEMPLATES_SEEN_KEY, true); });
+  $("template-grid").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-t]"); if (!b) return;
+    var k = b.dataset.t, next = LK.fromTemplate(k);
+    if (k === "blank") { next = JSON.parse(JSON.stringify(state)); next.sections = []; }
+    state = next; sel = { sectionId: null, blockId: null };
+    commit(); $("templates").close();
+    if (canvas) canvas.fitWidth();
+    toast((LK.TEMPLATES[k] ? LK.TEMPLATES[k].label : "Blank page") + " applied. Double-click any text to edit it.");
+  });
+
   $("reset").addEventListener("click", function () {
     if (!confirm("Reset to the default layout? Saved presets are kept, and you can undo this.")) return;
     state = LK.defaultState(); sel = { sectionId: null, blockId: null }; commit(); toast("Reset to default");
@@ -623,7 +649,7 @@
   $("redo").addEventListener("click", redo);
 
   window.addEventListener("keydown", function (e) {
-    if ($("output").open || isTyping(document.activeElement)) return; // fields keep their native undo
+    if ($("output").open || $("templates").open || isTyping(document.activeElement)) return; // fields keep their native undo
     var mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (mod && k === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
     else if ((mod && k === "z" && e.shiftKey) || (mod && k === "y")) { e.preventDefault(); redo(); }
@@ -721,4 +747,5 @@
   renderPalette();
   render({});
   canvas.fitWidth();
+  if (!load(STATE_KEY) && !load(TEMPLATES_SEEN_KEY)) openTemplates(); // first visit: pick a starting point
 })();

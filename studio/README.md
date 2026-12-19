@@ -4,7 +4,7 @@ A static page for laying out a site and exporting the decisions as `design.md`. 
 
 ## Run it
 
-Open `index.html` in a browser. Double-clicking the file works. To serve it instead:
+Use the hosted copy at https://shiroe28.github.io/layoutkit-skill/, which redeploys whenever `studio/` changes on `main`. Or open `index.html` in a browser. Double-clicking the file works. To serve it instead:
 
 ```bash
 npx serve studio      # or: python -m http.server -d studio

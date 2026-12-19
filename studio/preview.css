@@ -254,3 +254,76 @@
   .lk-form-two { grid-template-columns: 1fr; gap: calc(var(--lk-unit) * 2); }
   .lk-chart { gap: var(--lk-unit); height: 160px; }
 }
+
+/* Reservation preview. Use the same palette and spacing as the rest of the phone. */
+.lk-terrace { aspect-ratio: 2; background: center / cover url("assets/templates/terrace.svg"); }
+.lk-booking .lk-wrap { padding: calc(var(--lk-unit) * 3); max-width: 520px; }
+.lk .lk-booking .lk-h2 { font: var(--lk-display-weight) 34px/1.15 var(--lk-font-display); letter-spacing: -.03em; margin-bottom: 16px; }
+.lk-picker { display: flex; align-items: center; gap: 12px; min-height: 56px; border-bottom: 1px solid var(--lk-border); font-size: 17px; }
+.lk-picker svg:last-child { margin-left: auto; }
+.lk-booking svg { flex: none; }
+.lk-booking strong { display: block; margin: 20px 0 12px; font-weight: 600; }
+.lk-times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lk-times > div { display: grid; place-items: center; min-height: 48px; border: 1px solid var(--lk-border); border-radius: var(--lk-radius); font-weight: 600; }
+.lk-times > div:nth-child(2) { color: var(--lk-accent); background: var(--lk-surface); box-shadow: inset 0 0 0 2px var(--lk-accent); }
+.lk-booking .lk-btn { margin-top: 24px; justify-content: center; gap: 12px; width: 100%; min-height: 52px; font-size: 17px; }
+.lk-tabbar a:has(svg) { flex-direction: column; gap: 4px; min-height: 72px; }
+.lk-tabbar a.is-current:has(svg) { color: var(--lk-accent); }
+.lk-shell-mobile .lk-topbar-in { min-height: 64px; }
+.lk-shell-mobile .lk-topbar-title { font-size: 27px; }
+.lk-shell-mobile .lk-topbar .lk-link { display: flex; align-items: center; min-height: 44px; }
+
+/* Music player. The same cover supplies the ambient color under the floating bar. */
+.lk-shell-mobile:has(.lk-player) { isolation: isolate; position: relative; }
+.lk-shell-mobile:has(.lk-player)::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("assets/templates/afterglow.svg") center 38% / cover;
+  filter: blur(32px); opacity: .18; clip-path: inset(0);
+}
+.lk-shell-mobile:has(.lk-player):has(.lk-glass)::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 150px; z-index: -1; pointer-events: none;
+  background: url("assets/templates/afterglow.svg") 50% 53% / cover;
+  filter: blur(10px); opacity: .85; clip-path: inset(0);
+  mask-image: linear-gradient(transparent, black 80%); /* slop-check-ignore: fade the album art under the bar */
+}
+.lk-shell-mobile:has(.lk-player) .lk-topbar { background: transparent; border: 0; }
+.lk-shell-mobile:has(.lk-player) .lk-topbar-title { font-size: 20px; }
+.lk-shell-mobile:has(.lk-player) .lk-topbar-in { padding-inline: 24px; }
+.lk-player { max-width: 430px; margin-inline: auto; padding: 8px 24px 24px; }
+.lk-cover { max-width: 344px; margin-inline: auto; aspect-ratio: 1; background: url("assets/templates/afterglow.svg") center / cover; border-radius: var(--lk-radius); }
+.lk-track, .lk-transport, .lk-timescale { display: flex; align-items: center; justify-content: space-between; }
+.lk-track { margin: 24px 0; gap: 12px; overflow-wrap: anywhere; }
+.lk-track-name { margin: 0 0 4px; font: var(--lk-display-weight) 32px/1.12 var(--lk-font-display); letter-spacing: -.03em; }
+.lk-track span[data-key="artist"] { opacity: .82; font-size: 17px; }
+.lk-player button { display: grid; place-items: center; color: inherit; background: transparent; border: 0; padding: 0; min-height: 44px; min-width: 44px; }
+.lk-player button svg { width: 24px; height: 24px; }
+.lk-progress { height: 4px; background: color-mix(in srgb, var(--lk-text) 28%, transparent); border-radius: 2px; }
+.lk-progress i { display: block; position: relative; height: 100%; background: var(--lk-accent); border-radius: inherit; }
+.lk-progress i::after { content: ""; position: absolute; right: -6px; top: -4px; width: 12px; height: 12px; background: inherit; border-radius: 50%; }
+.lk-timescale { margin: 8px 0 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.lk-transport button:nth-child(3) { width: 68px; height: 68px; border-radius: 50%; background: var(--lk-accent); color: var(--lk-accent-text); }
+.lk-transport button:nth-child(3) svg { width: 30px; height: 30px; }
+.lk-transport button:nth-child(n+2):nth-child(-n+4) svg { fill: currentColor; }
+
+/* Explicit glass variant only. Opaque by default, including reduced transparency. */
+.lk-shell-mobile > .lk-block:has(.lk-glass) { padding: 12px 16px max(16px, env(safe-area-inset-bottom, 0px)); }
+.lk-glass {
+  padding: 5px; border-radius: 100vmax; background: var(--lk-surface);
+  border: 1px solid color-mix(in srgb, var(--lk-text) 32%, transparent);
+  box-shadow: 0 8px 22px rgb(0 0 0 / .16);
+}
+.lk-glass a:has(svg) { min-height: 60px; gap: 2px; color: var(--lk-text); font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; text-align: center; }
+.lk-glass a.is-current:has(svg) { background: var(--lk-text); color: var(--lk-bg); border-radius: inherit; box-shadow: none; }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) { /* slop-check-ignore: explicit mobile glass variant */
+  @media not (prefers-reduced-transparency: reduce) {
+    .lk-glass {
+      background: color-mix(in srgb, var(--lk-surface) 56%, transparent);
+      border-top-color: color-mix(in srgb, var(--lk-text) 65%, transparent);
+      -webkit-backdrop-filter: blur(20px) saturate(155%); /* slop-check-ignore: requested glass bar */
+      backdrop-filter: blur(20px) saturate(155%); /* slop-check-ignore: requested glass bar */
+    }
+    .lk-glass a.is-current:has(svg) {
+      background: color-mix(in srgb, var(--lk-text) 88%, transparent);
+    }
+  }
+}

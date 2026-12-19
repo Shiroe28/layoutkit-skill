@@ -86,6 +86,27 @@
     ["Works with your ledger", "Posts to Xero, QuickBooks and NetSuite. No new chart of accounts to learn."]
   ];
 
+  function icon(path) {
+    return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="' + path + '"/></svg>';
+  }
+  var calendar = "M4 5h16v16H4z M8 3v4m8-4v4M4 10h16M8 15h2";
+  var person = "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 6 0 0 1 16 0";
+  var diningIcons = [calendar, "M5 3h14v18H5z M9 8h6m-6 4h6m-6 4h3", "M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2", person];
+
+  var musicIcons = [
+    "M4 9v6m4-11v16m4-13v10m4-14v18m4-13v8",
+    "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M16 8l-3 5-5 3 3-5z",
+    "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6",
+    "M4 4v16M9 4v16M14 5l5 15"
+  ];
+
+  var defaultIcons = ["M3 10l9-7 9 7v11h-6v-7H9v7H3z", musicIcons[2], "M2 12h5l3-8 4 16 3-8h5", person];
+
+  function seconds(value) {
+    var match = /^(\d{1,3}):([0-5]\d)$/.exec(value);
+    return match ? Number(match[1]) * 60 + Number(match[2]) : 0;
+  }
+
   var R = {
     custom: function (s, st, sel) {
       var tpl = String(s.variant).split(":").map(function (x) { return x + "fr"; }).join(" ");
@@ -246,6 +267,37 @@
       }
       return '<section class="lk-sec"><div class="lk-wrap">' + head(s, "h2", "lk-app-h2") + '<ul class="lk-items">' + rows.join("") + "</ul></div></section>";
     },
+    player: function (s) {
+      var t = copier(s), total = seconds(val(s, "duration", "3:52"));
+      var progress = total ? Math.min(100, seconds(val(s, "elapsed", "1:24")) / total * 100) : 0;
+      var controls = [
+        ["Shuffle", "M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"],
+        ["Previous", "M5 5v14M19 5 8 12l11 7z"],
+        ["Pause", "M6 4h4v16H6zM14 4h4v16h-4z"],
+        ["Next", "M19 5v14M5 5l11 7-11 7z"],
+        ["Repeat", "M3 12V9q0-4 4-4h13l-3-3m3 3-3 3M21 12v3q0 4-4 4H4l3 3m-3-3 3-3"]
+      ];
+      return '<section class="lk-player"><div class="lk-cover" role="img" aria-label="Album artwork, a sailboat at sunset"></div>' +
+        '<div class="lk-track"><div>' + head(s, "h2", "lk-track-name") + t("artist", "Mira Vale") + '</div>' +
+        '<button type="button" aria-label="Save track">' + icon("M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6z") + '</button></div>' +
+        '<div class="lk-progress"><i style="width:' + progress + '%"></i></div>' +
+        '<div class="lk-timescale">' + t("elapsed", "1:24") + t("duration", "3:52") + '</div>' +
+        '<div class="lk-transport">' + controls.map(function (c) {
+          return '<button type="button" aria-label="' + c[0] + '">' + icon(c[1]) + '</button>';
+        }).join("") + '</div></section>';
+    },
+    booking: function (s) {
+      var t = copier(s);
+      function picker(path, label) {
+        return '<div class="lk-picker">' + icon(path) + label + icon("M7 10l5 5 5-5") + '</div>';
+      }
+      return '<section class="lk-booking"><div class="lk-terrace" aria-hidden="true"></div><div class="lk-wrap">' +
+        head(s, "h2", "lk-h2") + picker(calendar, t("date", "Tonight, 14 Jun")) + picker(person, t("guests", "2 guests")) +
+        '<strong>' + t("label", "Available times") + '</strong><div class="lk-times">' +
+        ["6:00 pm", "7:30 pm", "8:15 pm"].map(function (time, i) {
+          return '<div>' + t("time" + (i + 1), time) + '</div>';
+        }).join("") + '</div><a class="lk-btn lk-btn-primary" href="#">' + t("primary", "Continue") + icon("M4 12h16m-7-7 7 7-7 7") + "</a></div></section>";
+    },
     form: function (s) {
       var t = copier(s), fields = [["Full name", "Priya Shah"], ["Work email", "priya@northpoint.studio"], ["Time zone", "Europe/London (GMT)"]];
       var intro = "<div>" + head(s, "h2", "lk-app-h2") + '<p class="lk-sub">' + t("desc", "Shown on timesheets and approval emails.") + "</p></div>";
@@ -261,10 +313,14 @@
         '<p class="lk-sub">' + t("body", "Reports you save will appear here.") + "</p>" +
         '<div class="lk-actions-inline"><a class="lk-btn lk-btn-primary" href="#">' + t("primary", "Create a report") + "</a></div></div></section>";
     },
-    tabbar: function (s) {
-      var t = copier(s), tabs = ["Home", "Search", "Activity", "Profile"];
-      return '<nav class="lk-tabbar" aria-label="' + esc(s.heading) + '">' + tabs.map(function (l, i) {
-        return '<a href="#"' + (i === 0 ? ' class="is-current" aria-current="page"' : "") + ">" + t("t" + (i + 1), l) + "</a>";
+    tabbar: function (s, st) {
+      var glass = s.variant === "glass" && st.shell === "mobile";
+      var dining = s.variant === "dining" || (glass && st.sections.some(function (x) { return x.type === "booking"; }));
+      var music = glass && st.sections.some(function (x) { return x.type === "player"; });
+      var paths = dining ? diningIcons : music ? musicIcons : glass ? defaultIcons : null;
+      var t = copier(s), tabs = dining ? ["Book", "Menu", "Visits", "Profile"] : music ? ["Playing", "Explore", "Search", "Library"] : ["Home", "Search", "Activity", "Profile"];
+      return '<nav class="lk-tabbar' + (glass ? " lk-glass" : "") + '" aria-label="' + esc(s.heading) + '">' + tabs.map(function (l, i) {
+        return '<a href="#"' + (i === 0 ? ' class="is-current" aria-current="page"' : "") + ">" + (paths ? icon(paths[i]) : "") + t("t" + (i + 1), l) + "</a>";
       }).join("") + "</nav>";
     }
   };

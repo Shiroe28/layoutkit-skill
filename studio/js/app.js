@@ -246,7 +246,9 @@
       $("sec-notes").value = sec.notes;
       $("sec-variant").innerHTML = custom
         ? options(Object.keys(LK.LAYOUTS).map(function (k) { return [k, LK.LAYOUTS[k].label + " (" + k + ")"]; }), sec.variant)
-        : options(LK.SECTIONS[sec.type].variants.map(function (v) { return [v, v]; }), sec.variant);
+        : options(LK.SECTIONS[sec.type].variants.filter(function (v) {
+          return v !== "glass" || state.shell === "mobile" || sec.variant === v;
+        }).map(function (v) { return [v, v === "glass" ? "Floating glass (mobile)" : v]; }), sec.variant);
     }
     if (f) {
       var b = f.block, h = "";

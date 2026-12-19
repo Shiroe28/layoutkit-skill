@@ -95,7 +95,9 @@ The JSON block between the `layoutkit:tokens` markers is the **machine-readable 
 | `items` | `rows` | List rows: title, meta line, trailing value. `copy.rows` is how many rows to build. |
 | `form` | `two-column`, `stacked` | Settings group: title and explanation, labelled fields, Save and Cancel. |
 | `empty` | `left`, `centered` | Empty state: one sentence and one action. |
-| `tabbar` | `bottom` | Mobile bottom tabs with text labels; the first is current. |
+| `booking` | `terrace` | Seaside illustration, date and guest selectors, three time slots with the middle selected, full-width primary action. |
+| `player` | `album` | Square cover, track and artist, progress from elapsed and duration, playback controls. |
+| `tabbar` | `bottom`, `dining` (icons), `glass` (floating mobile bar) | Mobile bottom tabs with text labels; the first is current. |
 
 ### Page type
 

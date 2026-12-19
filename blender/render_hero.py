@@ -25,6 +25,7 @@ import math
 import os
 import re
 import sys
+import tempfile
 
 try:
     import bpy  # type: ignore
@@ -153,13 +154,13 @@ def cyclorama(mat):
     bpy.context.collection.objects.link(obj)
     cove_r, cove_y = 4.0, 4.0  # cove radius; y where the wall starts
     # (y, z) points: flat floor, quarter-circle cove, vertical wall.
-    profile = [(-14.0, 0.0)]
+    profile = [(-60.0, 0.0)]
     for i in range(17):
         a = (math.pi / 2) * i / 16
         profile.append((cove_y - cove_r + math.sin(a) * cove_r, cove_r - math.cos(a) * cove_r))
-    profile.append((cove_y, 16.0))
+    profile.append((cove_y, 40.0))
     bm = bmesh.new()
-    half = 20.0
+    half = 60.0
     left = [bm.verts.new((-half, y, z)) for y, z in profile]
     right = [bm.verts.new((half, y, z)) for y, z in profile]
     for i in range(len(profile) - 1):
@@ -260,15 +261,17 @@ def build_world(plan):
 
 def build_camera(plan):
     target = bpy.data.objects.new("Target", None)
-    target.location = (0.3, 0.2, 0.9)
+    # Aim at the middle of the prop so taller arrangements (pedestal) stay in frame.
+    target.location = (0.3, 0.2, {"pedestal": 1.5, "stack": 0.7}.get(plan["prop"], 0.9))
     bpy.context.collection.objects.link(target)
     cam_data = bpy.data.cameras.new("Camera")
-    cam_data.lens = 55
+    cam_data.lens = 65
     cam_data.dof.use_dof = True
     cam_data.dof.focus_object = target
     cam_data.dof.aperture_fstop = 5.6
     cam = bpy.data.objects.new("Camera", cam_data)
-    cam.location = (7.5, -9.5, 4.2)
+    pull = 1.15 if plan["prop"] == "pedestal" else 1.0
+    cam.location = (7.5 * pull, -9.5 * pull, 4.2 * pull)
     bpy.context.collection.objects.link(cam)
     con = cam.constraints.new("TRACK_TO")
     con.target = target
@@ -277,11 +280,32 @@ def build_camera(plan):
     bpy.context.scene.camera = cam
 
 
+def use_gpu(scene):
+    """Render Cycles on the GPU when one is available; CPU otherwise."""
+    try:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+    except KeyError:
+        return
+    for kind in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:
+            continue
+        prefs.get_devices()
+        if any(d.type == kind for d in prefs.devices):
+            for d in prefs.devices:
+                d.use = d.type == kind
+            scene.cycles.device = "GPU"
+            print("layoutkit: Cycles on GPU (%s)" % kind)
+            return
+
+
 def set_engine(scene, plan):
     if plan["engine"] == "cycles":
         scene.render.engine = "CYCLES"
         scene.cycles.samples = plan["samples"]
         scene.cycles.use_denoising = True
+        use_gpu(scene)
         return
     # The EEVEE enum is BLENDER_EEVEE_NEXT in 4.2-4.x and BLENDER_EEVEE in 5.x.
     engines = [e.identifier for e in scene.render.bl_rna.properties["engine"].enum_items]
@@ -301,6 +325,53 @@ def set_color_management(scene, plan):
     else:
         vs.view_transform = "Standard"
     vs.look = "None"
+
+
+def srgb_to_linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def calibrate_exposure(scene, plan):
+    """Render a small frame with headroom, measure the wall, and set exposure so it lands on the backdrop hex.
+
+    Without this, bright rigs on light palettes clip to white and the floor, its shadows and the
+    support objects disappear. Exposure scales linear light, so one measurement is enough.
+    """
+    r, vs = scene.render, scene.view_settings
+    keep = (r.resolution_x, r.resolution_y, r.filepath)
+    eevee_samples = getattr(scene.eevee, "taa_render_samples", None)
+    cycles_samples = scene.cycles.samples if plan["engine"] == "cycles" else None
+    base = -4.0
+    vs.exposure = base
+    r.resolution_x = 160
+    r.resolution_y = max(1, round(160 * plan["resolution"][1] / plan["resolution"][0]))
+    if eevee_samples is not None:
+        scene.eevee.taa_render_samples = 8
+    if cycles_samples is not None:
+        scene.cycles.samples = 8
+    tmp = os.path.join(tempfile.gettempdir(), "layoutkit-calibrate.png")
+    r.filepath = tmp
+    bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(tmp)
+    w, h = img.size
+    px = img.pixels[:]
+    values = []
+    for y in range(h - 1, h - 1 - max(1, h // 8), -1):  # top rows: the wall behind the subject
+        for x in range(w):
+            i = (y * w + x) * 4
+            values.append(0.2126 * srgb_to_linear(px[i]) + 0.7152 * srgb_to_linear(px[i + 1]) + 0.0722 * srgb_to_linear(px[i + 2]))
+    bpy.data.images.remove(img)
+    os.remove(tmp)
+    values.sort()
+    measured = values[len(values) // 2]
+    target = luminance(plan["colors"]["backdrop"])
+    vs.exposure = max(-8.0, min(4.0, base + math.log2(target / measured))) if measured > 0 else 0.0
+    r.resolution_x, r.resolution_y, r.filepath = keep
+    if eevee_samples is not None:
+        scene.eevee.taa_render_samples = eevee_samples
+    if cycles_samples is not None:
+        scene.cycles.samples = cycles_samples
+    print("layoutkit: exposure %.2f (wall measured %.4f, target %.4f)" % (vs.exposure, measured, target))
 
 
 def render(plan, save_blend=None):
@@ -332,6 +403,9 @@ def render(plan, save_blend=None):
             backdrop.is_shadow_catcher = True
         else:
             backdrop.hide_render = True
+
+    if not plan["transparent"]:
+        calibrate_exposure(scene, plan)
 
     os.makedirs(os.path.dirname(plan["out"]) or ".", exist_ok=True)
     scene.render.filepath = plan["out"]

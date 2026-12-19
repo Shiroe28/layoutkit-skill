@@ -165,4 +165,15 @@
       sections: ["nav", "hero", "features", "split", "quote", "cta", "footer"].map(LK.makeSection)
     };
   };
+
+  /* Section copy from storage or a file: short string values under simple keys like "f1.title". */
+  LK.sanitizeCopy = function (c) {
+    if (!c || typeof c !== "object" || Array.isArray(c)) return null;
+    var out = {}, n = 0;
+    Object.keys(c).forEach(function (k) {
+      if (n < 80 && /^[a-z0-9.]{1,40}$/i.test(k) && typeof c[k] === "string" && c[k].trim()) { out[k] = c[k].slice(0, 500); n++; }
+    });
+    return n ? out : null;
+  };
+
 })();

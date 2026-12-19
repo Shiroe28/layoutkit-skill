@@ -49,6 +49,7 @@
       if (typeof x.heading === "string") sec.heading = x.heading.slice(0, 200);
       if (typeof x.notes === "string") sec.notes = x.notes.slice(0, 1000);
       if (x.type === "custom") sec.columns = LK.sanitizeColumns(x.columns, sec.variant);
+      else if (LK.sanitizeCopy(x.copy)) sec.copy = LK.sanitizeCopy(x.copy);
       out.sections.push(sec);
     });
     return out;
@@ -363,7 +364,7 @@
   function startEdit(el) {
     if (editing) finishEdit(true);
     var blockEl = el.closest(".lk-blk"), sectionEl = el.closest(".lk-block");
-    editing = { el: el, original: el.textContent, field: el.dataset.edit, sectionId: sectionEl.dataset.id, blockId: blockEl ? blockEl.dataset.bid : null, i: Number(el.dataset.i) };
+    editing = { el: el, original: el.textContent, field: el.dataset.edit, key: el.dataset.key, sectionId: sectionEl.dataset.id, blockId: blockEl ? blockEl.dataset.bid : null, i: Number(el.dataset.i) };
     sel = { sectionId: editing.sectionId, blockId: editing.blockId };
     el.contentEditable = "plaintext-only";
     if (el.contentEditable !== "plaintext-only") el.contentEditable = "true"; // older Firefox
@@ -378,13 +379,15 @@
     el.addEventListener("blur", onEditBlur);
   }
   function applyEditText(e, text) {
-    if (e.field === "heading") { var s = findSection(e.sectionId); if (s) s.heading = text; return; }
+    var s = findSection(e.sectionId);
+    if (e.field === "heading") { if (s) s.heading = text; return; }
+    if (e.field === "copy") { if (s) { s.copy = s.copy || {}; s.copy[e.key] = text; } return; }
     var f = findBlock(e.blockId); if (!f) return;
     if (e.field === "block") f.block.text = text;
     else if (e.field === "caption") f.block.caption = text;
     else if (e.field === "item") f.block.items[e.i] = text;
   }
-  function editKey(e) { return "edit:" + (e.blockId || e.sectionId) + ":" + e.field + ":" + (e.i || 0); }
+  function editKey(e) { return "edit:" + (e.blockId || e.sectionId) + ":" + e.field + ":" + (e.key || e.i || 0); }
   function onEditInput() {
     applyEditText(editing, editing.el.textContent.replace(/\s*\n\s*/g, " "));
     store(STATE_KEY, state);
@@ -403,6 +406,10 @@
     e.el.removeEventListener("blur", onEditBlur);
     e.el.removeAttribute("contenteditable");
     if (!keep) applyEditText(e, e.original);
+    if (keep && e.field === "copy") { // an emptied field goes back to the sample text
+      var cs = findSection(e.sectionId);
+      if (cs && cs.copy && !String(cs.copy[e.key] || "").trim()) { delete cs.copy[e.key]; if (!Object.keys(cs.copy).length) delete cs.copy; }
+    }
     if (keep && e.field === "item") {
       var f = findBlock(e.blockId);
       if (f && !f.block.items[e.i].trim() && f.block.items.length > 1) f.block.items.splice(e.i, 1);

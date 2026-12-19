@@ -41,8 +41,8 @@
     };
   };
 
-  function media(caption, ratio, editable) {
-    return '<div class="lk-media" style="aspect-ratio:' + (ratio || "16 / 10") + '"><span' + (editable ? ' data-edit="caption"' : "") + ">" + esc(caption) + "</span></div>";
+  function media(captionHtml, ratio) {
+    return '<div class="lk-media" style="aspect-ratio:' + (ratio || "16 / 10") + '"><span>' + captionHtml + "</span></div>";
   }
 
   /* Custom-section elements. Each is wrapped so it can be selected and dragged. */
@@ -56,7 +56,7 @@
       case "button":
         inner = '<a class="lk-btn ' + (b.style === "secondary" ? "lk-btn-secondary" : "lk-btn-primary") + '" href="#" data-edit="block">' + esc(b.text) + "</a>";
         break;
-      case "image": inner = media(b.caption, String(b.ratio || "4:3").replace(":", " / "), true); break;
+      case "image": inner = media('<span data-edit="caption">' + esc(b.caption) + "</span>", String(b.ratio || "4:3").replace(":", " / ")); break;
       case "list":
         inner = '<ul class="lk-ul">' + (b.items || []).map(function (it, i) { return '<li data-edit="item" data-i="' + i + '">' + esc(it) + "</li>"; }).join("") + "</ul>";
         break;
@@ -69,6 +69,12 @@
     return "<" + (tag || "h2") + ' class="' + (cls || "lk-h2") + '" data-edit="heading">' + esc(s.heading) + "</" + (tag || "h2") + ">";
   }
   function n(st, max) { return Math.max(1, Math.min(st.columns, max || 4)); }
+
+  /* Section copy: the person's text from s.copy, or the sample text. Clearing a field restores the sample. */
+  function val(s, key, def) { var v = s.copy && s.copy[key]; return typeof v === "string" && v !== "" ? v : def; }
+  function copier(s) {
+    return function (key, def) { return '<span data-edit="copy" data-key="' + key + '">' + esc(val(s, key, def)) + "</span>"; };
+  }
 
   var FEATURES = [
     ["Bank feeds, matched", "Transactions arrive every hour and are paired with open invoices by amount, date and reference."],
@@ -86,28 +92,31 @@
       }).join("");
       return '<section class="lk-sec lk-custom"><div class="lk-wrap"><div class="lk-cols" style="--tpl:' + tpl + ";--ncols:" + (s.columns || [[]]).length + '">' + cols + "</div></div></section>";
     },
-    nav: function (s, st) {
+    nav: function (s) {
+      var t = copier(s), links = ["Product", "Pricing", "Docs", "Customers"];
       return '<header class="lk-nav"><div class="lk-wrap lk-nav-in">' +
         '<a class="lk-wordmark" href="#" data-edit="heading">' + esc(s.heading) + "</a>" +
-        '<nav class="lk-nav-links"><a href="#">Product</a><a href="#">Pricing</a><a href="#">Docs</a><a href="#">Customers</a></nav>' +
-        '<a class="lk-btn lk-btn-primary lk-btn-sm" href="#">Start free trial</a>' +
+        '<nav class="lk-nav-links">' + links.map(function (l, i) { return '<a href="#">' + t("link" + (i + 1), l) + "</a>"; }).join("") + "</nav>" +
+        '<a class="lk-btn lk-btn-primary lk-btn-sm" href="#">' + t("action", "Start free trial") + "</a>" +
         '<button class="lk-menu" aria-label="Open menu">Menu</button></div></header>';
     },
     hero: function (s) {
+      var t = copier(s);
       var text = '<div class="lk-hero-text">' + head(s, "h1", "lk-h1") +
-        '<p class="lk-lead">Northwind connects to your bank and ledger, matches payments to invoices, and leaves you only the exceptions.</p>' +
-        '<div class="lk-actions"><a class="lk-btn lk-btn-primary" href="#">Start free trial</a><a class="lk-btn lk-btn-secondary" href="#">See how matching works</a></div></div>';
-      if (s.variant === "split") return '<section class="lk-sec lk-hero lk-hero-split"><div class="lk-wrap lk-split">' + text + media("Product screenshot, 4:3", "4 / 3") + "</div></section>";
+        '<p class="lk-lead">' + t("lead", "Northwind connects to your bank and ledger, matches payments to invoices, and leaves you only the exceptions.") + "</p>" +
+        '<div class="lk-actions"><a class="lk-btn lk-btn-primary" href="#">' + t("primary", "Start free trial") + '</a><a class="lk-btn lk-btn-secondary" href="#">' + t("secondary", "See how matching works") + "</a></div></div>";
+      if (s.variant === "split") return '<section class="lk-sec lk-hero lk-hero-split"><div class="lk-wrap lk-split">' + text + media(t("media", "Product screenshot, 4:3"), "4 / 3") + "</div></section>";
       if (s.variant === "centered") return '<section class="lk-sec lk-hero lk-hero-centered"><div class="lk-wrap">' + text + "</div></section>";
-      return '<section class="lk-sec lk-hero lk-hero-left"><div class="lk-wrap">' + text + media("Product screenshot, 16:9", "16 / 9") + "</div></section>";
+      return '<section class="lk-sec lk-hero lk-hero-left"><div class="lk-wrap">' + text + media(t("media", "Product screenshot, 16:9"), "16 / 9") + "</div></section>";
     },
     proof: function (s) {
-      var names = ["Customer one", "Customer two", "Customer three", "Customer four", "Customer five"];
-      return '<section class="lk-sec lk-sec-tight lk-proof"><div class="lk-wrap"><p class="lk-label">' + esc(s.heading) + '</p><ul class="lk-proof-list">' +
-        names.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul></div></section>";
+      var t = copier(s), names = ["Customer one", "Customer two", "Customer three", "Customer four", "Customer five"];
+      return '<section class="lk-sec lk-sec-tight lk-proof"><div class="lk-wrap"><p class="lk-label" data-edit="heading">' + esc(s.heading) + '</p><ul class="lk-proof-list">' +
+        names.map(function (x, i) { return "<li>" + t("item" + (i + 1), x) + "</li>"; }).join("") + "</ul></div></section>";
     },
     features: function (s, st) {
-      var items = FEATURES.slice(0, Math.max(3, n(st)));
+      var t = copier(s);
+      var items = FEATURES.slice(0, Math.max(3, n(st))).map(function (f, i) { var k = "f" + (i + 1); return [t(k + ".title", f[0]), t(k + ".body", f[1])]; });
       if (s.variant === "numbered") {
         return '<section class="lk-sec"><div class="lk-wrap">' + head(s) + '<ol class="lk-steps">' + items.map(function (f, i) {
           return '<li><span class="lk-step-n">' + String(i + 1).padStart(2, "0") + "</span><div><h3 class=\"lk-h3\">" + f[0] + "</h3><p>" + f[1] + "</p></div></li>";
@@ -123,56 +132,65 @@
       }).join("") + "</ul></div></section>";
     },
     split: function (s) {
-      var text = "<div>" + head(s) + '<p class="lk-body">When a payment covers three invoices minus a fee, Northwind proposes the split and shows the arithmetic. Accept it, adjust it, or send it back with a note for your AR team.</p><a class="lk-link" href="#">Read the matching guide →</a></div>';
-      var m = media("Matching view, 4:3", "4 / 3");
+      var t = copier(s);
+      var text = "<div>" + head(s) + '<p class="lk-body">' + t("body", "When a payment covers three invoices minus a fee, Northwind proposes the split and shows the arithmetic. Accept it, adjust it, or send it back with a note for your AR team.") +
+        '</p><a class="lk-link" href="#">' + t("link", "Read the matching guide →") + "</a></div>";
+      var m = media(t("media", "Matching view, 4:3"), "4 / 3");
       return '<section class="lk-sec"><div class="lk-wrap lk-split lk-split-' + esc(s.variant) + '">' + (s.variant === "media-left" ? m + text : text + m) + "</div></section>";
     },
     stats: function (s, st) {
-      var data = [["2.1 days", "Faster month-end close"], ["94%", "Payments matched automatically"], ["0", "Spreadsheets to maintain"], ["14", "Ledger integrations"]];
-      return '<section class="lk-sec"><div class="lk-wrap">' + head(s) + '<dl class="lk-stats" style="--n:' + n(st) + '">' + data.slice(0, n(st)).map(function (x) {
-        return "<div><dt>" + x[0] + "</dt><dd>" + x[1] + "</dd></div>";
+      var t = copier(s), data = [["2.1 days", "Faster month-end close"], ["94%", "Payments matched automatically"], ["0", "Spreadsheets to maintain"], ["14", "Ledger integrations"]];
+      return '<section class="lk-sec"><div class="lk-wrap">' + head(s) + '<dl class="lk-stats" style="--n:' + n(st) + '">' + data.slice(0, n(st)).map(function (x, i) {
+        return "<div><dt>" + t("s" + (i + 1) + ".value", x[0]) + "</dt><dd>" + t("s" + (i + 1) + ".label", x[1]) + "</dd></div>";
       }).join("") + '</dl><p class="lk-note">Placeholder figures. Replace with your own.</p></div></section>';
     },
     gallery: function (s, st) {
-      var out = [];
-      for (var i = 0; i < n(st) * 2; i++) out.push(media("Screenshot " + (i + 1), "4 / 3"));
+      var t = copier(s), out = [];
+      for (var i = 0; i < n(st) * 2; i++) out.push(media(t("img" + (i + 1), "Screenshot " + (i + 1)), "4 / 3"));
       return '<section class="lk-sec"><div class="lk-wrap">' + head(s) + '<div class="lk-gallery" style="--n:' + n(st) + '">' + out.join("") + "</div></div></section>";
     },
-    quote: function () {
-      return '<section class="lk-sec"><div class="lk-wrap"><figure class="lk-quote"><blockquote>“We used to lose the first week of every month to reconciliation. Now it’s an afternoon, and I trust the numbers more.”</blockquote>' +
-        "<figcaption><strong>Name Surname</strong> · Controller, Company</figcaption></figure></div></section>";
+    quote: function (s) {
+      var t = copier(s);
+      return '<section class="lk-sec"><div class="lk-wrap"><figure class="lk-quote"><blockquote>' + t("quote", "“We used to lose the first week of every month to reconciliation. Now it’s an afternoon, and I trust the numbers more.”") + "</blockquote>" +
+        "<figcaption><strong>" + t("name", "Name Surname") + "</strong> · " + t("role", "Controller, Company") + "</figcaption></figure></div></section>";
     },
     pricing: function (s, st) {
-      var plans = [["Starter", "$49", "One entity, one bank feed, monthly close."], ["Team", "$149", "Up to five entities and unlimited feeds."], ["Scale", "Custom", "Multi-currency, SSO and a named contact."]];
+      var t = copier(s), plans = [["Starter", "$49", "One entity, one bank feed, monthly close."], ["Team", "$149", "Up to five entities and unlimited feeds."], ["Scale", "Custom", "Multi-currency, SSO and a named contact."]];
       var cols = Math.min(3, Math.max(2, n(st)));
       return '<section class="lk-sec"><div class="lk-wrap">' + head(s) + '<div class="lk-pricing" style="--n:' + cols + '">' + plans.slice(0, cols).map(function (p, i) {
-        var rec = i === 1 || (cols === 2 && i === 1);
-        return '<div class="lk-plan">' + (rec ? '<p class="lk-label lk-accent">Recommended</p>' : '<p class="lk-label">&nbsp;</p>') +
-          '<h3 class="lk-h3">' + p[0] + '</h3><p class="lk-price">' + p[1] + (p[1].charAt(0) === "$" ? "<span>/month</span>" : "") + "</p><p>" + p[2] + "</p>" +
-          '<a class="lk-btn ' + (rec ? "lk-btn-primary" : "lk-btn-secondary") + '" href="#">Choose ' + p[0] + "</a></div>";
+        var k = "p" + (i + 1), rec = i === 1, price = val(s, k + ".price", p[1]);
+        var period = val(s, k + ".period", price.charAt(0) === "$" ? "/month" : "");
+        return '<div class="lk-plan">' + (rec ? '<p class="lk-label lk-accent">' + t("recommended", "Recommended") + "</p>" : '<p class="lk-label">&nbsp;</p>') +
+          '<h3 class="lk-h3">' + t(k + ".name", p[0]) + '</h3><p class="lk-price">' + t(k + ".price", p[1]) + (period ? "<span>" + t(k + ".period", period) + "</span>" : "") + "</p><p>" + t(k + ".desc", p[2]) + "</p>" +
+          '<a class="lk-btn ' + (rec ? "lk-btn-primary" : "lk-btn-secondary") + '" href="#">' + t(k + ".action", "Choose " + val(s, k + ".name", p[0])) + "</a></div>";
       }).join("") + "</div></div></section>";
     },
     faq: function (s) {
-      var q = [["Do you replace our accounting software?", "No. Northwind sits between your bank and your ledger and posts matched entries back to it."],
+      var t = copier(s), q = [["Do you replace our accounting software?", "No. Northwind sits between your bank and your ledger and posts matched entries back to it."],
         ["What happens to payments you can't match?", "They go to an exceptions queue with the closest candidates and the reason each one failed."],
         ["How long does setup take?", "Connecting a bank and a ledger takes about twenty minutes. Matching rules learn from your first month."]];
-      return '<section class="lk-sec"><div class="lk-wrap lk-twocol"><div>' + head(s) + '</div><div class="lk-faq">' + q.map(function (x) {
-        return "<details><summary>" + x[0] + "</summary><p>" + x[1] + "</p></details>";
+      return '<section class="lk-sec"><div class="lk-wrap lk-twocol"><div>' + head(s) + '</div><div class="lk-faq">' + q.map(function (x, i) {
+        return "<details><summary>" + t("q" + (i + 1), x[0]) + "</summary><p>" + t("a" + (i + 1), x[1]) + "</p></details>";
       }).join("") + "</div></div></section>";
     },
     cta: function (s) {
+      var t = copier(s);
       return '<section class="lk-sec lk-cta lk-cta-' + esc(s.variant) + '"><div class="lk-wrap">' + head(s) +
-        '<p class="lk-body">Free for 30 days. Connect a sandbox bank account if you want to try it on test data first.</p>' +
-        '<div class="lk-actions"><a class="lk-btn lk-btn-primary" href="#">Start free trial</a></div></div></section>';
+        '<p class="lk-body">' + t("body", "Free for 30 days. Connect a sandbox bank account if you want to try it on test data first.") + "</p>" +
+        '<div class="lk-actions"><a class="lk-btn lk-btn-primary" href="#">' + t("primary", "Start free trial") + "</a></div></div></section>";
     },
     footer: function (s) {
+      var t = copier(s);
       if (s.variant === "columns") {
         var cols = [["Product", ["Matching", "Integrations", "Pricing", "Changelog"]], ["Company", ["About", "Customers", "Careers"]], ["Resources", ["Docs", "Guides", "Status"]]];
-        return '<footer class="lk-footer"><div class="lk-wrap lk-footer-cols"><div><p class="lk-wordmark">Northwind</p><p class="lk-note">Reconciliation for small finance teams.</p></div>' +
-          cols.map(function (c) { return "<div><p class=\"lk-label\">" + c[0] + "</p><ul>" + c[1].map(function (l) { return '<li><a href="#">' + l + "</a></li>"; }).join("") + "</ul></div>"; }).join("") +
-          "</div></footer>";
+        return '<footer class="lk-footer"><div class="lk-wrap lk-footer-cols"><div><p class="lk-wordmark">' + t("brand", "Northwind") + '</p><p class="lk-note">' + t("tagline", "Reconciliation for small finance teams.") + "</p></div>" +
+          cols.map(function (c, ci) {
+            var k = "c" + (ci + 1);
+            return '<div><p class="lk-label">' + t(k + ".title", c[0]) + "</p><ul>" + c[1].map(function (l, li) { return '<li><a href="#">' + t(k + ".l" + (li + 1), l) + "</a></li>"; }).join("") + "</ul></div>";
+          }).join("") + "</div></footer>";
       }
-      return '<footer class="lk-footer"><div class="lk-wrap lk-footer-simple"><span>© 2026 Northwind</span><nav><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Contact</a></nav></div></footer>';
+      return '<footer class="lk-footer"><div class="lk-wrap lk-footer-simple"><span>' + t("legal", "© 2026 Northwind") + "</span><nav>" +
+        ["Privacy", "Terms", "Contact"].map(function (l, i) { return '<a href="#">' + t("l" + (i + 1), l) + "</a>"; }).join("") + "</nav></div></footer>";
     }
   };
 

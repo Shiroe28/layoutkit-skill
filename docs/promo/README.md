@@ -1,8 +1,8 @@
 # layoutkit in 45 seconds
 
-[Watch the video](https://shiroe28.github.io/layoutkit-skill/walkthrough.mp4) · [Open the setup guide](../../README.md#try-the-studio-about-2-minutes)
+[Watch the video](https://shiroe28.github.io/layoutkit-skill/walkthrough.mp4) · [Open the setup guide](../../README.md#design-a-page-in-the-studio)
 
-**Not your average design skill.** [Give your AI tool the design rules](../../README.md#give-your-ai-tool-the-rules), or open the [visual studio](../../README.md#try-the-studio-about-2-minutes) to preview and edit layouts before you ask AI to build. You can use both together.
+**Not your average design skill.** [Give your AI tool the design rules](../../README.md#add-the-skill-to-your-ai-tool), or open the [visual studio](../../README.md#design-a-page-in-the-studio) to preview and edit layouts before you ask AI to build. You can use both together.
 
 The instructions appear on screen, so you can follow the video with the sound off.
 

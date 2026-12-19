@@ -36,7 +36,7 @@ blender -b -P blender/render_hero.py -- --design design.md --save-blend renders/
 Agent workflow:
 
 1. Run `--dry-run` and confirm that the resolved colors, lighting and bevel match `design.md`.
-2. Render at the size the layout needs (see Compose above).
+2. Render at the size the layout needs (see Compose above). Use `--engine cycles` for the final image: EEVEE is fine for quick checks, but its soft shadows can make objects look lifted off the floor.
 3. Open the PNG and check it: is the accent on one object only, does the backdrop match the page `bg`, and are the shadows grounded? Re-render with adjusted flags if not.
 4. Reference the file from the page and remove any media placeholder it replaces.
 

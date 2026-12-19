@@ -176,15 +176,20 @@
     return n ? out : null;
   };
 
+  /* Sample art from a template: preview-only, never exported. */
+  LK.sanitizeArt = function (a) {
+    return a && typeof a.src === "string" && /^assets\/templates\/[a-z0-9-]+\.webp$/.test(a.src) && LK.PRESETS[a.preset] ? { src: a.src, preset: a.preset } : null;
+  };
+
   /* Starter templates: a full design per business type. Every text stays editable on the canvas. */
-  function S(type, variant, heading, copy) { return { type: type, variant: variant, heading: heading, copy: copy || null }; }
+  function S(type, variant, heading, copy, art) { return { type: type, variant: variant, heading: heading, copy: copy || null, art: art || null }; }
   LK.TEMPLATES = {
     saas: {
       label: "SaaS product", blurb: "Software sold by subscription: product shot, pricing, FAQ.",
       name: "Tally", preset: "product", pairing: "intertight-inter", density: "comfortable", radius: 6, columns: 3,
       sections: [
         S("nav", "simple", "Tally", { link1: "Product", link2: "Pricing", link3: "Integrations", link4: "Docs", action: "Start a free trial" }),
-        S("hero", "split", "Timesheets that fill themselves in from your calendar", { lead: "Tally reads your calendar and project tools, drafts each day's timesheet, and asks you only about the gaps.", primary: "Start a free trial", secondary: "See a sample week", media: "Timesheet view, 4:3" }),
+        S("hero", "split", "Timesheets that fill themselves in from your calendar", { lead: "Tally reads your calendar and project tools, drafts each day's timesheet, and asks you only about the gaps.", primary: "Start a free trial", secondary: "See a sample week", media: "Timesheet view, 4:3" }, "saas-hero"),
         S("proof", "row", "Used by studios and consultancies"),
         S("features", "list", "What changes in the first week", { "f1.title": "Drafted, not typed", "f1.body": "Meetings, commits and tickets become time entries. You confirm instead of recalling.", "f2.title": "Gaps flagged daily", "f2.body": "Unlogged hours show up the same afternoon, not at invoice time.", "f3.title": "Billable by default", "f3.body": "Entries inherit the client and rate from the project, so invoices need no cleanup." }),
         S("split", "media-right", "Approve a whole team's week in one pass", { body: "Managers see every timesheet side by side, with changes since the last review highlighted. Approve, comment or send one back without leaving the page.", link: "How approvals work →", media: "Approval queue, 4:3" }),
@@ -199,7 +204,7 @@
       name: "Field Office", preset: "swiss", pairing: "intertight-inter", density: "comfortable", radius: 0, columns: 3,
       sections: [
         S("nav", "simple", "Field Office", { link1: "Work", link2: "Services", link3: "Studio", link4: "Journal", action: "Start a project" }),
-        S("hero", "left", "We design and build websites for companies that make physical things", { lead: "A six-person studio in Rotterdam. We handle the brand, the site and the CMS your team will actually use.", primary: "Start a project", secondary: "See the work", media: "Featured project, 16:9" }),
+        S("hero", "left", "We design and build websites for companies that make physical things", { lead: "A six-person studio in Rotterdam. We handle the brand, the site and the CMS your team will actually use.", primary: "Start a project", secondary: "See the work", media: "Featured project, 16:9" }, "agency-hero"),
         S("gallery", "grid", "Selected work", { img1: "Project one", img2: "Project two", img3: "Project three", img4: "Project four", img5: "Project five", img6: "Project six" }),
         S("features", "two-column", "What we do", { "f1.title": "Brand identity", "f1.body": "Name, logo, type and color, delivered as a system your team can extend.", "f2.title": "Websites", "f2.body": "Designed and built in-house, on a CMS chosen for who will edit it.", "f3.title": "Product photography", "f3.body": "Art direction and shoots so the site shows the real thing." }),
         S("quote", "large", "Client quote", { quote: "“They asked better questions about our product than our own sales team does.”", name: "Client name", role: "Role, Company" }),
@@ -240,7 +245,7 @@
       name: "Kiln Street", preset: "swiss", pairing: "newsreader-inter", density: "comfortable", radius: 0, columns: 4,
       sections: [
         S("nav", "simple", "Kiln Street", { link1: "Shop", link2: "Collections", link3: "About", link4: "Stockists", action: "Cart (0)" }),
-        S("hero", "left", "Stoneware made in small batches, for everyday use", { lead: "Plates, bowls and mugs thrown by hand in our Leeds workshop. Dishwasher safe.", primary: "Shop the collection", secondary: "Visit the workshop", media: "Table setting, 16:9" }),
+        S("hero", "left", "Stoneware made in small batches, for everyday use", { lead: "Plates, bowls and mugs thrown by hand in our Leeds workshop. Dishwasher safe.", primary: "Shop the collection", secondary: "Visit the workshop", media: "Table setting, 16:9" }, "shop-hero"),
         S("gallery", "grid", "New this month", { img1: "Dinner plate, ash", img2: "Pasta bowl, moss", img3: "Mug, oat", img4: "Serving dish, ash", img5: "Side plate, moss", img6: "Jug, oat", img7: "Cereal bowl, ash", img8: "Espresso cup, moss" }),
         S("features", "list", "Before you order", { "f1.title": "Shipping", "f1.body": "Packed in recycled card. UK delivery in 3–5 days.", "f2.title": "Returns", "f2.body": "30 days, unused. Breakages in transit replaced free.", "f3.title": "Care", "f3.body": "Dishwasher and microwave safe. Avoid sudden temperature changes.", "f4.title": "Seconds", "f4.body": "Pieces with small glaze marks, sold at 30% off." }),
         S("quote", "large", "Customer quote", { quote: "“Two years of daily use and the glaze still looks new.”", name: "Customer name", role: "Verified buyer" }),
@@ -254,7 +259,7 @@
       name: "Mara Lindqvist", preset: "charcoal", pairing: "system", density: "comfortable", radius: 4, columns: 2,
       sections: [
         S("nav", "simple", "Mara Lindqvist", { link1: "Work", link2: "About", link3: "Writing", link4: "CV", action: "Get in touch" }),
-        S("hero", "left", "Product designer working on tools people use all day", { lead: "Eight years on B2B software: scheduling, logistics and internal tools. Currently open to senior roles.", primary: "See selected work", secondary: "Download CV", media: "Recent project, 16:9" }),
+        S("hero", "left", "Product designer working on tools people use all day", { lead: "Eight years on B2B software: scheduling, logistics and internal tools. Currently open to senior roles.", primary: "See selected work", secondary: "Download CV", media: "Recent project, 16:9" }, "portfolio-hero"),
         S("gallery", "grid", "Selected projects", { img1: "Dispatch planner redesign", img2: "Warehouse scanning app", img3: "Shift scheduling", img4: "Design system" }),
         S("features", "numbered", "How I work", { "f1.title": "Watch the work first", "f1.body": "I sit with the people who use the tool before drawing anything.", "f2.title": "Prototype the risky part", "f2.body": "The riskiest flow gets tested in the first two weeks.", "f3.title": "Ship, then measure", "f3.body": "Each release has one number we agreed to move." }),
         S("quote", "large", "Reference", { quote: "“Mara turned a forty-step process into six, and support tickets halved.”", name: "Reference name", role: "Head of Product, Company" }),
@@ -275,6 +280,7 @@
       var sec = LK.makeSection(x.type);
       sec.variant = x.variant; sec.heading = x.heading;
       if (x.copy) sec.copy = Object.assign({}, x.copy);
+      if (x.art) sec.art = { src: "assets/templates/" + x.art + ".webp", preset: t.preset };
       return sec;
     });
     return st;

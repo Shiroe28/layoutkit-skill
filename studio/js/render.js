@@ -41,9 +41,12 @@
     };
   };
 
-  function media(captionHtml, ratio) {
-    return '<div class="lk-media" style="aspect-ratio:' + (ratio || "16 / 10") + '"><span>' + captionHtml + "</span></div>";
+  /* art: sample render shown only while the palette it was made for is active. */
+  function media(captionHtml, ratio, art) {
+    var img = art ? '<img src="' + esc(art.src) + '" alt="" draggable="false">' : "";
+    return '<div class="lk-media' + (art ? " has-art" : "") + '" style="aspect-ratio:' + (ratio || "16 / 10") + '">' + img + "<span>" + captionHtml + "</span></div>";
   }
+  function artFor(s, st) { return s.art && st.preset === s.art.preset ? s.art : null; }
 
   /* Custom-section elements. Each is wrapped so it can be selected and dragged. */
   function block(b, selectedBlockId) {
@@ -100,14 +103,14 @@
         '<a class="lk-btn lk-btn-primary lk-btn-sm" href="#">' + t("action", "Start free trial") + "</a>" +
         '<button class="lk-menu" aria-label="Open menu">Menu</button></div></header>';
     },
-    hero: function (s) {
-      var t = copier(s);
+    hero: function (s, st) {
+      var t = copier(s), art = artFor(s, st);
       var text = '<div class="lk-hero-text">' + head(s, "h1", "lk-h1") +
         '<p class="lk-lead">' + t("lead", "Northwind connects to your bank and ledger, matches payments to invoices, and leaves you only the exceptions.") + "</p>" +
         '<div class="lk-actions"><a class="lk-btn lk-btn-primary" href="#">' + t("primary", "Start free trial") + '</a><a class="lk-btn lk-btn-secondary" href="#">' + t("secondary", "See how matching works") + "</a></div></div>";
-      if (s.variant === "split") return '<section class="lk-sec lk-hero lk-hero-split"><div class="lk-wrap lk-split">' + text + media(t("media", "Product screenshot, 4:3"), "4 / 3") + "</div></section>";
+      if (s.variant === "split") return '<section class="lk-sec lk-hero lk-hero-split"><div class="lk-wrap lk-split">' + text + media(t("media", "Product screenshot, 4:3"), "4 / 3", art) + "</div></section>";
       if (s.variant === "centered") return '<section class="lk-sec lk-hero lk-hero-centered"><div class="lk-wrap">' + text + "</div></section>";
-      return '<section class="lk-sec lk-hero lk-hero-left"><div class="lk-wrap">' + text + media(t("media", "Product screenshot, 16:9"), "16 / 9") + "</div></section>";
+      return '<section class="lk-sec lk-hero lk-hero-left"><div class="lk-wrap">' + text + media(t("media", "Product screenshot, 16:9"), "16 / 9", art) + "</div></section>";
     },
     proof: function (s) {
       var t = copier(s), names = ["Customer one", "Customer two", "Customer three", "Customer four", "Customer five"];

@@ -71,6 +71,20 @@ studio (your design)  →  design.md  →  AI tool + layoutkit rules  →  your 
 - **The Master Prompt** is a ready-to-paste message that includes design.md and tells the tool how to use it.
 - **The rules** in [`rules/`](rules/) cover layout, color, type, buttons and forms, images, and a checklist the tool runs before it says it's done.
 
+## How much it costs your AI tool
+
+AI tools read text in small pieces called tokens (roughly 4 characters each), and every tool has a limit on how many it can keep in mind at once. layoutkit is built to use as few as possible: the tool loads only the rule files a task needs, and each rule is written once.
+
+| What the tool reads | About how many tokens |
+| --- | ---: |
+| The one-line skill description (always loaded) | 70 |
+| A small UI fix (skill + banned list + checklist) | 1,800 |
+| A landing page from scratch (plus layout, color, type, components, images) | 4,300 |
+| Building from your design.md (plus the design.md rules) | 4,300 |
+| A Master Prompt from the studio | 1,500–2,700, depending on the template |
+
+For comparison, today's coding tools can hold hundreds of thousands of tokens, so a whole landing page with layoutkit uses a few percent of that. These are estimates; run `node scripts/token-budget.mjs` for the current numbers per file and per template. The studio also shows the estimate when you export.
+
 ## Optional: matching 3D images with Blender
 
 If you want 3D hero images, layoutkit can render them in [Blender](https://www.blender.org/) (free 3D software) using the colors and lighting from your design.md, so they look made for your page. The cover image at the top of this page was made this way, with the real studio on the screen. The template sample art in the studio came from the same script.

@@ -1,64 +1,122 @@
-# layoutkit-skill
+# layoutkit
 
-An anti-slop UI skill for AI coding agents, a visual layout studio to go with it, and an optional Blender lane for matching 3D renders.
+![The layoutkit studio on a screen, rendered in Blender](docs/images/cover.webp)
 
-Agents asked for "a landing page" tend to produce the same page every time: centered hero, purple-to-blue gradient, a grid of identical rounded cards with an emoji or icon on each, glass panels, and a pill-shaped "✨ New" badge. layoutkit gives the agent rules that rule those defaults out, and a `design.md` file that records the decisions you made instead.
+**Design your website in your browser, then let your AI coding tool build exactly that, without the generic "AI look".**
 
-| Part | Path | What it does |
-| --- | --- | --- |
-| Skill | [`SKILL.md`](SKILL.md), [`rules/`](rules/) | Drop-in instructions for Claude Code, Codex and other agents. Bans common slop patterns, names a replacement for each one, and adds a review checklist. |
-| Studio | [`studio/`](studio/) | A static page with no backend. Arrange sections, tune tokens, save presets, then export `design.md` and a Master Prompt. |
-| Blender lane | [`rules/blender-lane.md`](rules/blender-lane.md), [`blender/`](blender/) | Optional. Renders hero visuals and props in the palette and lighting from `design.md`, using headless Blender Python or a Blender MCP connector. |
+Ask an AI tool such as Claude Code, Codex or Cursor for "a landing page" and you tend to get the same page every time: a purple gradient, a grid of identical boxes with an icon in each, see-through "glass" panels and a "✨ New" badge. layoutkit fixes that in two ways:
 
-## Quick start
+1. **The studio** is a design tool that runs in your browser. Pick a template for your kind of business, change the words and colors, and export your design as a file.
+2. **The skill** is a set of design rules your AI tool reads before it writes any code. It builds what you designed, and it steers away from the generic look.
 
-1. **Design it.** Open `studio/index.html` in a browser (double-clicking the file works; no server needed). Reorder sections, choose a preset, font pairing, density, radius and columns.
-2. **Export.** Click **Export design.md** and save the file at your project root. Click **Copy Master Prompt** too.
-3. **Build it.** Paste the Master Prompt into your agent. With the skill installed, the agent reads `design.md` and follows `rules/` while it builds.
+You can use either part on its own, but they work best together. Everything is free and open source.
 
-## Install the skill
+## Try the studio (about 2 minutes)
 
-**Claude Code**: copy or clone the repo into a skills directory:
+You don't need to install anything or create an account.
 
-```bash
-# project-scoped
-git clone https://github.com/Shiroe28/layoutkit-skill .claude/skills/layoutkit
-# or user-scoped
-git clone https://github.com/Shiroe28/layoutkit-skill ~/.claude/skills/layoutkit
-```
+1. **Download layoutkit.** On this page, click the green **Code** button, then **Download ZIP**. Unzip the file.
+2. **Open the studio.** In the unzipped folder, open the `studio` folder and double-click `index.html`. It opens in your web browser.
+3. **Pick a template.** Choose the one closest to what you're making: SaaS product, agency or studio, restaurant or café, professional services, online shop, personal portfolio, or a blank page.
 
-**Codex / other agents**: put the repo somewhere the agent can read and point it there from `AGENTS.md` (or your agent's equivalent):
+   ![The template picker in the layoutkit studio](docs/images/studio-templates.webp)
+
+4. **Make it yours.**
+   - **Change any text:** double-click it, type, then press Enter.
+   - **Change the look:** use the panel on the right for colors, fonts, spacing and rounded corners.
+   - **Change the order:** drag sections up or down in the list on the left, or add new ones from **Add to page**.
+   - **See it bigger:** press **Focus** to hide the side panels.
+   - **Undo a mistake:** press Ctrl+Z (Cmd+Z on a Mac).
+
+   ![Editing a template in the layoutkit studio](docs/images/studio-editing.webp)
+
+5. **Hand it to your AI tool.** Click **Copy Master Prompt** and paste it into Claude Code, Codex, Cursor or a similar tool. The prompt contains your whole design, so the tool can build the page from it.
+
+Your work saves in your browser as you go, so closing the tab is safe. The studio never sends your design anywhere. The only thing it loads from the internet is the font you choose, from Google Fonts.
+
+## Give your AI tool the rules
+
+The Master Prompt already carries the most important rules. Installing the full skill gives your AI tool all of them, and it uses them for every UI task, not just this one.
+
+### Claude Code
+
+Claude Code reads "skills" from a folder called `.claude/skills` inside your project.
+
+- **If you use the terminal:** open it in your project folder and run:
+
+  ```bash
+  git clone https://github.com/Shiroe28/layoutkit-skill .claude/skills/layoutkit
+  ```
+
+- **If you don't:** in your project folder, create a folder called `.claude`, then a folder called `skills` inside it. Move the unzipped layoutkit folder in there and rename it to `layoutkit`. Folders whose names start with a dot can be hidden; turn on "show hidden files" if you can't see it.
+
+To use it in every project instead of just one, put it in `~/.claude/skills/layoutkit`. On Windows, `~` is your user folder, for example `C:\Users\you`.
+
+### Codex, Cursor and other tools
+
+Copy the layoutkit folder into your project (for example as `vendor/layoutkit`). Then add these two lines to the file your tool reads its instructions from (`AGENTS.md` for Codex, the rules file for Cursor):
 
 ```md
 For any UI work, follow ./vendor/layoutkit/SKILL.md and the files in ./vendor/layoutkit/rules/.
 If ./design.md exists, it is the source of truth for tokens and section order.
 ```
 
-## Slop check
+## How the pieces fit
 
-A small linter with no dependencies flags the most common slop patterns in CSS, HTML, JSX and TSX:
+```
+studio (your design)  →  design.md  →  AI tool + layoutkit rules  →  your website
+```
+
+- **design.md** is the file the studio exports (**Export design.md**). It lists your colors, fonts, spacing and sections, plus any text you wrote. Save it in your project's main folder and your AI tool treats it as the plan.
+- **The Master Prompt** is a ready-to-paste message that includes design.md and tells the tool how to use it.
+- **The rules** in [`rules/`](rules/) cover layout, color, type, buttons and forms, images, and a checklist the tool runs before it says it's done.
+
+## Optional: matching 3D images with Blender
+
+If you want 3D hero images, layoutkit can render them in [Blender](https://www.blender.org/) (free 3D software) using the colors and lighting from your design.md, so they look made for your page. The cover image at the top of this page was made this way, with the real studio on the screen. The template sample art in the studio came from the same script.
+
+```bash
+blender -b -P blender/render_hero.py -- --design design.md --out hero.png --engine cycles
+```
+
+Your AI tool can run this for you. See [`rules/blender-lane.md`](rules/blender-lane.md) for the options and for driving Blender through a Blender MCP connector from Claude.
+
+## For developers
+
+### Slop check
+
+A small script that needs only [Node.js](https://nodejs.org/), with no extra packages. It flags the most common generic patterns in CSS, HTML, JSX and TSX: purple or neon gradients, glass blur, gradient text, stacked glows and emoji used as icons.
 
 ```bash
 node scripts/slop-check.mjs src/
 ```
 
-It catches the patterns a regex can catch: purple/neon gradients, `backdrop-filter` glass, gradient text, stacked glows and emoji used as icons. Everything else is covered by [`rules/review-checklist.md`](rules/review-checklist.md).
+It runs on every pull request to this repo. Anything a script can't catch is covered by [`rules/review-checklist.md`](rules/review-checklist.md).
 
-## Repository layout
+### Token budget
+
+Every rule file an agent loads uses part of its context. This prints the estimated cost per file and per typical task, so changes to the rules can be compared:
+
+```bash
+node scripts/token-budget.mjs
+```
+
+### What's in the repo
 
 ```
 SKILL.md                 entry point the agent loads
-rules/                   one topic per file, loaded on demand
+rules/                   one topic per file, loaded only when needed
   slop-blocklist.md      banned patterns, each with its replacement
   layout.md  color.md  typography.md  components.md  imagery.md
   design-md.md           spec for the design.md file the studio exports
   review-checklist.md    pre-ship audit
   blender-lane.md        optional 3D asset lane
-studio/                  Visual Layout Studio (static HTML/CSS/JS)
-blender/                 reference headless Blender script
-examples/                sample design.md
+studio/                  the studio (plain HTML, CSS and JavaScript; no build step)
+blender/                 Blender render script
+examples/                a sample design.md
+docs/images/             README images and the script that renders the cover
 scripts/slop-check.mjs   linter
-scripts/token-budget.mjs estimated context cost per task (node scripts/token-budget.mjs)
+scripts/token-budget.mjs context cost per task
 ```
 
 ## Contributing
@@ -67,4 +125,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Every change starts with an issue and go
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE): free to use, change and share, including in commercial work.

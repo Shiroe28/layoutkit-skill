@@ -261,7 +261,8 @@ def build_world(plan):
 
 def build_camera(plan):
     target = bpy.data.objects.new("Target", None)
-    target.location = (0.3, 0.2, 0.9)
+    # Aim at the middle of the prop so taller arrangements (pedestal) stay in frame.
+    target.location = (0.3, 0.2, {"pedestal": 1.5, "stack": 0.7}.get(plan["prop"], 0.9))
     bpy.context.collection.objects.link(target)
     cam_data = bpy.data.cameras.new("Camera")
     cam_data.lens = 65
@@ -269,7 +270,8 @@ def build_camera(plan):
     cam_data.dof.focus_object = target
     cam_data.dof.aperture_fstop = 5.6
     cam = bpy.data.objects.new("Camera", cam_data)
-    cam.location = (7.5, -9.5, 4.2)
+    pull = 1.15 if plan["prop"] == "pedestal" else 1.0
+    cam.location = (7.5 * pull, -9.5 * pull, 4.2 * pull)
     bpy.context.collection.objects.link(cam)
     con = cam.constraints.new("TRACK_TO")
     con.target = target

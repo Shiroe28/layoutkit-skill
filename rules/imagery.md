@@ -22,6 +22,4 @@ Never in UI chrome (headings, buttons, badges, nav). Only in user-generated cont
 
 ## Decoration
 
-Banned by default: blobs, orbs, mesh gradients, grain/noise overlays, grid-dot backgrounds, glowing lines, floating shapes, sparkles, confetti.
-
-Allowed, sparingly: 1px rules, a single large numeral or initial as a typographic accent, a thin accent-colored underline on one key phrase.
+Banned decoration is listed in `slop-blocklist.md`. Allowed, sparingly: 1px rules, one large numeral or initial as a typographic accent, a thin accent-colored underline on one key phrase.

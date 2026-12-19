@@ -278,11 +278,32 @@ def build_camera(plan):
     bpy.context.scene.camera = cam
 
 
+def use_gpu(scene):
+    """Render Cycles on the GPU when one is available; CPU otherwise."""
+    try:
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+    except KeyError:
+        return
+    for kind in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:
+            continue
+        prefs.get_devices()
+        if any(d.type == kind for d in prefs.devices):
+            for d in prefs.devices:
+                d.use = d.type == kind
+            scene.cycles.device = "GPU"
+            print("layoutkit: Cycles on GPU (%s)" % kind)
+            return
+
+
 def set_engine(scene, plan):
     if plan["engine"] == "cycles":
         scene.render.engine = "CYCLES"
         scene.cycles.samples = plan["samples"]
         scene.cycles.use_denoising = True
+        use_gpu(scene)
         return
     # The EEVEE enum is BLENDER_EEVEE_NEXT in 4.2-4.x and BLENDER_EEVEE in 5.x.
     engines = [e.identifier for e in scene.render.bl_rna.properties["engine"].enum_items]

@@ -144,6 +144,10 @@ dialog::backdrop { background: rgb(0 0 0 / 0.4); }
 .tpl-opt:hover { border-color: var(--text); }
 .tpl-opt strong { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .tpl-opt small { color: var(--muted); font-size: 12px; }
+
+/* Focus: canvas only */
+.shell.is-focus { grid-template-columns: minmax(0, 1fr); }
+.shell.is-focus > .panel { display: none; }
 .dlg-head, .dlg-foot { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
 .dlg-head { border-bottom: 1px solid var(--line); }
 .dlg-head h2 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; }

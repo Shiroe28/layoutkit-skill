@@ -637,6 +637,13 @@
     toast((LK.TEMPLATES[k] ? LK.TEMPLATES[k].label : "Blank page") + " applied. Double-click any text to edit it.");
   });
 
+  /* ================================================================ focus mode */
+  function toggleFocus() {
+    var on = document.querySelector(".shell").classList.toggle("is-focus");
+    $("focus-canvas").setAttribute("aria-pressed", String(on));
+  }
+  $("focus-canvas").addEventListener("click", toggleFocus);
+
   $("reset").addEventListener("click", function () {
     if (!confirm("Reset to the default layout? Saved presets are kept, and you can undo this.")) return;
     state = LK.defaultState(); sel = { sectionId: null, blockId: null }; commit(); toast("Reset to default");
@@ -659,6 +666,7 @@
     else if (mod && k === "0") { e.preventDefault(); canvas.set(1); }
     else if (e.shiftKey && e.code === "Digit1") { e.preventDefault(); canvas.fitPage(); }
     else if (e.shiftKey && e.code === "Digit2") { e.preventDefault(); canvas.fitWidth(); }
+    else if (e.key === "\\" && !mod) { e.preventDefault(); toggleFocus(); }
     else if ((e.key === "Delete" || e.key === "Backspace") && (sel.blockId || sel.sectionId)) { e.preventDefault(); deleteSelected(); }
     else if (e.key === "Escape" && (sel.blockId || sel.sectionId)) select(sel.blockId ? sel.sectionId : null, null);
     else if (e.key === "Enter" && sel.blockId && !mod && document.activeElement === document.body) {

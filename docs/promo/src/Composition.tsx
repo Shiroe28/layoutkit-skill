@@ -732,77 +732,73 @@ function Result() {
     </AbsoluteFill>
   );
 }
-function Budget() {
-  const f = useCurrentFrame();
+// Websites and apps: three real studio templates land on the score's three key notes.
+function Chrome({ children, w }: { children: React.ReactNode; w: number }) {
   return (
-    <AbsoluteFill>
-      <Head label="Estimated input tokens" />
-      <div style={{ ...at(100, 210), ...title(114) }}>
-        <Rise>
-          The skill loads rules <i style={{ color: red }}>as needed.</i>
+    <div
+      style={{
+        width: w,
+        borderRadius: 14,
+        overflow: "hidden",
+        backgroundColor: paper,
+        boxShadow: "0 40px 90px #0009, 0 0 0 1px #ffffff1f",
+      }}
+    >
+      <div style={{ height: 34, display: "flex", alignItems: "center", gap: 9, padding: "0 16px", backgroundColor: "#e9e2d4" }}>
+        {[red, "#b59a7a", "#fffaf0"].map((c) => (
+          <i key={c} style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: c, boxShadow: "inset 0 0 0 1px #0002" }} />
+        ))}
+      </div>
+      {children}
+    </div>
+  );
+}
+function Apps() {
+  const f = useCurrentFrame();
+  const cards = [
+    { land: 15, x: 85, y: 520, from: [-420, 380, -34] },
+    { land: 24, x: 829, y: 470, from: [0, 640, 0] },
+    { land: 33, x: 1135, y: 520, from: [420, 380, 34] },
+  ];
+  const style = (i: number): React.CSSProperties => {
+    const c = cards[i],
+      k = move(f, c.land - 15, c.land),
+      bob = Math.sin((f + i * 23) / 17) * 7 * move(f, c.land, c.land + 12);
+    return {
+      ...at(c.x, c.y),
+      opacity: move(f, c.land - 15, c.land - 9),
+      transformOrigin: "50% 100%",
+      transform:
+        "perspective(2000px) translate3d(" + c.from[0] * (1 - k) + "px," + (c.from[1] * (1 - k) + bob) + "px," + -300 * (1 - k) + "px) rotateY(" + c.from[2] * (1 - k) + "deg) rotateX(" + 24 * (1 - k) + "deg) scale(" + (1 + 0.035 * Math.sin(Math.PI * move(f, c.land - 2, c.land + 6))) + ")",
+    };
+  };
+  return (
+    <AbsoluteFill style={{ color: paper, background: "radial-gradient(1400px 700px at 70% 100%, #3a2a22 0%, " + ink + " 70%)" }}>
+      <Head label="New   /   Apps" />
+      <div style={{ ...at(100, 150), ...title(104) }}>
+        <Rise>Not just landing pages.</Rise>
+        <Rise delay={4}>
+          <i style={{ color: "#ff916a" }}>Design the app, too.</i>
         </Rise>
       </div>
-      <div style={{ ...at(106, 405), width: 1700 }}>
-        {[
-          ["Small UI fix", 1783],
-          ["Landing page from scratch", 4305],
-          ["All rules loaded", 7063],
-        ].map(([label, v], i) => (
-          <div
-            key={label}
-            style={{
-              height: 133,
-              display: "flex",
-              alignItems: "center",
-              gap: 36,
-              fontSize: 43,
-              letterSpacing: -1.4,
-              borderTop: "2px solid #d6cdbd",
-              opacity: move(f, 9 + i * 9, 20 + i * 9),
-            }}
-          >
-            <div style={{ width: 558 }}>{label}</div>
-            <div style={{ width: 810 }}>
-              <div
-                style={{
-                  width: (810 * Number(v)) / 7063,
-                  height: 48,
-                  backgroundColor: i === 0 ? red : i === 1 ? ink : "#998f7f",
-                  transformOrigin: "left",
-                  transform:
-                    "scaleX(" + move(f, 14 + i * 9, 47 + i * 9, 0, 1) + ")",
-                }}
-              />
-            </div>
-            <div
-              style={{
-                fontVariantNumeric: "tabular-nums",
-                marginLeft: "auto",
-                fontSize: 58,
-                fontWeight: 580,
-              }}
-            >
-              {Math.round(
-                move(f, 14 + i * 9, 47 + i * 9, 0, Number(v)),
-              ).toLocaleString("en-US")}
-            </div>
+      <div style={{ ...at(1135, 214), width: 690, fontSize: 40, lineHeight: 1.25, letterSpacing: -1.2, color: "#ded7c9" }}>
+        <Rise delay={40}>Website, web app and mobile. Same colors, fonts and spacing.</Rise>
+      </div>
+      <div style={style(0)}>
+        <Chrome w={700}>
+          <Img src={staticFile("app-site.png")} style={{ width: 700, display: "block" }} />
+        </Chrome>
+      </div>
+      <div style={style(2)}>
+        <Chrome w={700}>
+          <Img src={staticFile("app-dashboard.png")} style={{ width: 700, display: "block" }} />
+        </Chrome>
+      </div>
+      <div style={{ ...style(1), zIndex: 2 }}>
+        <div style={{ width: 262, padding: 11, borderRadius: 34, backgroundColor: "#121110", boxShadow: "0 50px 100px #000b, 0 0 0 2px #3b3833" }}>
+          <div style={{ borderRadius: 22, overflow: "hidden", height: 520 }}>
+            <Img src={staticFile("app-mobile.png")} style={{ width: 240, display: "block" }} />
           </div>
-        ))}
-        <div
-          style={{
-            borderTop: "2px solid #d6cdbd",
-            paddingTop: 44,
-            fontSize: 39,
-            letterSpacing: -0.9,
-            opacity: move(f, 77, 92),
-            transform: "translateX(" + move(f, 77, 93, -80, 0) + "px)",
-          }}
-        >
-          Juniper’s exported Master Prompt{" "}
-          <b style={{ color: red }}>≈ 2,265 tokens</b>
-        </div>
-        <div style={{ fontSize: 29, marginTop: 16, color: "#665d50" }}>
-          Estimates use four characters per token. Model output is excluded.
         </div>
       </div>
     </AbsoluteFill>
@@ -835,9 +831,9 @@ function Close() {
       </div>
       <div style={{ ...at(105, 430), width: 920 }}>
         {[
-          "Download and unzip the project.",
-          "Open studio/index.html.",
-          "Pick a template and start editing.",
+          "Open the studio in your browser.",
+          "Pick a website or app template.",
+          "Paste the Master Prompt into your AI.",
         ].map((line, i) => (
           <Rise key={line} delay={50 + i * 13}>
             <div
@@ -868,7 +864,10 @@ function Close() {
           letterSpacing: -1.9,
         }}
       >
-        <Rise delay={60}>github.com/Shiroe28/layoutkit-skill</Rise>
+        <Rise delay={60}>shiroe28.github.io/layoutkit-skill</Rise>
+      </div>
+      <div style={{ ...at(104, 962), fontSize: 30, letterSpacing: -0.6, color: "#665d50" }}>
+        <Rise delay={66}>Code: github.com/Shiroe28/layoutkit-skill</Rise>
       </div>
     </AbsoluteFill>
   );
@@ -913,8 +912,8 @@ function Film() {
         <Sequence name="Test result" from={640} durationInFrames={5 * fps}>
           <Result />
         </Sequence>
-        <Sequence name="Context estimates" from={760} durationInFrames={140}>
-          <Budget />
+        <Sequence name="Websites and apps" from={760} durationInFrames={140}>
+          <Apps />
         </Sequence>
         <Sequence
           name="Quick start"
@@ -938,11 +937,11 @@ function Film() {
           <Plates color="#233628" />
         </Sequence>
         <Sequence
-          name="Into the comparison"
+          name="Into the apps"
           from={760 - 10}
           durationInFrames={23}
         >
-          <Plates color={paper} vertical />
+          <Plates color={ink} vertical />
         </Sequence>
       </Track>
       <Audio src={staticFile("score.wav")} />

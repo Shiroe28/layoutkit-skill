@@ -50,6 +50,7 @@
       if (typeof x.notes === "string") sec.notes = x.notes.slice(0, 1000);
       if (x.type === "custom") sec.columns = LK.sanitizeColumns(x.columns, sec.variant);
       else if (LK.sanitizeCopy(x.copy)) sec.copy = LK.sanitizeCopy(x.copy);
+      if (LK.sanitizeArt(x.art)) sec.art = LK.sanitizeArt(x.art);
       out.sections.push(sec);
     });
     return out;

@@ -18,6 +18,7 @@
 - A rule bans one thing and names what to do instead. A ban with no replacement just makes agents freeze.
 - Keep each file to one topic. `SKILL.md` stays short and points to `rules/`.
 - If the pattern can be detected mechanically, add it to `scripts/slop-check.mjs` as well.
+- Every rule file costs context when an agent loads it. Say each rule once, in the file that owns it, and run `node scripts/token-budget.mjs` before and after to show the cost in your PR.
 
 ## Studio changes
 

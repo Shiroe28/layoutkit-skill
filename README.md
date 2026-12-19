@@ -58,6 +58,7 @@ studio/                  Visual Layout Studio (static HTML/CSS/JS)
 blender/                 reference headless Blender script
 examples/                sample design.md
 scripts/slop-check.mjs   linter
+scripts/token-budget.mjs estimated context cost per task (node scripts/token-budget.mjs)
 ```
 
 ## Contributing

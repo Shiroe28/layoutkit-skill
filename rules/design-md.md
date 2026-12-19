@@ -29,8 +29,6 @@ name: Northwind Ledger
 
 The JSON block between the `layoutkit:tokens` markers is the **machine-readable source of truth**. The prose sections below it repeat the same values for people to read. If the two disagree, the JSON wins.
 
-JSON was chosen over YAML front matter on purpose: every runtime parses it, including Blender's bundled Python.
-
 ## Token schema (version 1)
 
 ```json
@@ -102,20 +100,6 @@ A `custom` section is a row of columns that the person arranged by hand. Its `va
 | `image` | `ratio` (`16:9`, `4:3`, `1:1`, `3:4`), `caption` | Real media at that aspect ratio. The caption says what belongs there; use a marked placeholder if you don't have it. |
 | `list` | `items` (strings) | A `<ul>` with accent-colored markers |
 | `divider` | none | A 1px rule in `border` |
-
-```json
-{
-  "type": "custom", "variant": "1:2", "heading": "Audit trail",
-  "columns": [
-    [
-      { "kind": "heading", "level": 2, "text": "Matching you can audit" },
-      { "kind": "text", "text": "Every match records the rule that made it." },
-      { "kind": "button", "style": "primary", "text": "Read the guide" }
-    ],
-    [ { "kind": "image", "ratio": "4:3", "caption": "Audit log screenshot" } ]
-  ]
-}
-```
 
 Build custom sections exactly as listed: same ratio, same elements, same order. Columns share the page grid and gutter, stack into one column on phones, and four-column rows drop to two on tablets. The other rules still apply. A column of elements is not an excuse for card styling, icons or extra decoration.
 

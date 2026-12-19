@@ -1,10 +1,11 @@
-name: Deploy studio to GitHub Pages
+name: Deploy studio and walkthrough to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
       - "studio/**"
+      - "docs/promo/layoutkit.mp4"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -26,8 +27,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Assemble site
+        run: |
+          cp -r studio _site
+          cp docs/promo/layoutkit.mp4 _site/walkthrough.mp4
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: studio
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

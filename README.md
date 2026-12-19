@@ -11,7 +11,9 @@ Ask an AI tool such as Claude Code, Codex or Cursor for "a landing page" and you
 
 You can use either part on its own, but they work best together. Everything is free and open source.
 
-**[Open the studio in your browser](https://shiroe28.github.io/layoutkit-skill/)** · [Watch the walkthrough](docs/promo/layoutkit.mp4?raw=true) · [Read the steps and token estimates](docs/promo/README.md).
+[![The 45-second layoutkit walkthrough. Click to watch it with sound.](docs/images/walkthrough-preview.webp)](https://shiroe28.github.io/layoutkit-skill/walkthrough.mp4)
+
+**[Open the studio in your browser](https://shiroe28.github.io/layoutkit-skill/)** · [Watch the walkthrough with sound](https://shiroe28.github.io/layoutkit-skill/walkthrough.mp4) · [Read the steps and token estimates](docs/promo/README.md).
 
 ## Try the studio (about 2 minutes)
 
